@@ -1,0 +1,19 @@
+name = "Complexity"
+version = "0.1.0"
+keywords = ["math", "computability", "complexity"]
+description = "Computational complexity in Lean 4 with Mathlib: polynomial-time reductions, NP, NP-completeness"
+defaultTargets = ["Complexity"]
+
+[leanOptions]
+pp.unicode.fun = true
+autoImplicit = false
+maxSynthPendingDepth = 3
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.37.0-rc1"
+
+[[lean_lib]]
+name = "Complexity"
+globs = ["Complexity.*"]
