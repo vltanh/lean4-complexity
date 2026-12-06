@@ -107,5 +107,10 @@ alignment:
       module: "CyclicOrdering.Challenge"
       status: "proved"
       note: "A triple and its reverse are not derived from one cyclic ordering."
+    - source: "The definition of the problem (example)"
+      lean: "CyclicOrderingChallenge.not_mem_cyclicOrdering_chain"
+      module: "CyclicOrdering.Challenge"
+      status: "proved"
+      note: "The triples 012 and 023 force 123, so they are not derived from one cyclic ordering together with 321."
 
 acknowledgements: "Built on Lean 4, Mathlib, CSLib and the CSLib frontier library. The formalization follows the paper by Zvi Galil and Nimrod Megiddo."

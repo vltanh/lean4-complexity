@@ -29,6 +29,8 @@ Compared theorems, which tie the definitions to known facts:
 
 * `mem_cyclicOrdering_example`: the triples `012` and `120` are derived from one cyclic ordering.
 * `not_mem_cyclicOrdering_example`: a triple and its reverse, `012` and `210`, are not.
+* `not_mem_cyclicOrdering_chain`: `012`, `023` and `321` are not: the first two force `123`, the
+  reverse of the third.
 -/
 
 @[expose] public section
@@ -94,6 +96,11 @@ theorem mem_cyclicOrdering_example : [(0, 1, 2), (1, 2, 0)] ∈ CyclicOrdering :
 
 /-- A triple and its reverse are not derived from one cyclic ordering. -/
 theorem not_mem_cyclicOrdering_example : [(0, 1, 2), (2, 1, 0)] ∉ CyclicOrdering := by
+  sorry
+
+/-- The triples `012` and `023` force `123`, so they are not derived from one cyclic ordering
+together with `321`. -/
+theorem not_mem_cyclicOrdering_chain : [(0, 1, 2), (0, 2, 3), (3, 2, 1)] ∉ CyclicOrdering := by
   sorry
 
 end CyclicOrderingChallenge

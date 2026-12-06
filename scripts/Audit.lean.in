@@ -52,7 +52,8 @@ meta def paperResults : List (String × Name) :=
 meta def solutionResults : List Name :=
   [``CyclicOrderingChallenge.cyclicOrdering_npComplete,
    ``CyclicOrderingChallenge.mem_cyclicOrdering_example,
-   ``CyclicOrderingChallenge.not_mem_cyclicOrdering_example]
+   ``CyclicOrderingChallenge.not_mem_cyclicOrdering_example,
+   ``CyclicOrderingChallenge.not_mem_cyclicOrdering_chain]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]

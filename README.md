@@ -68,8 +68,8 @@ theorem CyclicOrdering.problem_npComplete :
 ## The Palomar entry
 
 [`palomar/CyclicOrdering/`](palomar/CyclicOrdering) states the NP-completeness of Cyclic Ordering
-in the vocabulary of Mathlib and CSLib ([`CyclicOrderingChallenge.cyclicOrdering_npComplete`](palomar/CyclicOrdering/Challenge.lean#L88)), with
-two theorems that tie the definition of the problem to examples. The definitions of the statement
+in the vocabulary of Mathlib and CSLib ([`CyclicOrderingChallenge.cyclicOrdering_npComplete`](palomar/CyclicOrdering/Challenge.lean#L90)), with
+three theorems that tie the definition of the problem to examples. The definitions of the statement
 are in [`Complexity.CyclicOrdering.Statement`](Complexity/CyclicOrdering/Statement.lean), which [`scripts/sync_challenge_defs.py`](scripts/sync_challenge_defs.py) copies into
 the Challenge, and [`Complexity.CyclicOrdering.Bridge`](Complexity/CyclicOrdering/Bridge.lean) proves them equal to the library's.
 

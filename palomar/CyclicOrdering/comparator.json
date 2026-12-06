@@ -4,7 +4,8 @@
   "theorem_names": [
     "CyclicOrderingChallenge.cyclicOrdering_npComplete",
     "CyclicOrderingChallenge.mem_cyclicOrdering_example",
-    "CyclicOrderingChallenge.not_mem_cyclicOrdering_example"
+    "CyclicOrderingChallenge.not_mem_cyclicOrdering_example",
+    "CyclicOrderingChallenge.not_mem_cyclicOrdering_chain"
   ],
   "definition_names": [],
   "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],

@@ -33,4 +33,14 @@ theorem not_mem_cyclicOrdering_example : [(0, 1, 2), (2, 1, 0)] ∉ CyclicOrderi
   simp only [CyclicBy] at h1 h2
   omega
 
+/-- The triples `012` and `023` force `123`, so they are not derived from one cyclic ordering
+together with `321`. -/
+theorem not_mem_cyclicOrdering_chain : [(0, 1, 2), (0, 2, 3), (3, 2, 1)] ∉ CyclicOrdering := by
+  rintro ⟨f, -, h⟩
+  have h1 := h (0, 1, 2) (by simp)
+  have h2 := h (0, 2, 3) (by simp)
+  have h3 := h (3, 2, 1) (by simp)
+  simp only [CyclicBy] at h1 h2 h3
+  omega
+
 end CyclicOrderingChallenge
