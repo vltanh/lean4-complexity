@@ -1,3 +1,3 @@
 module
 
-public import Mathlib.Order.Basic
+public import Complexity.CyclicOrdering.Defs
