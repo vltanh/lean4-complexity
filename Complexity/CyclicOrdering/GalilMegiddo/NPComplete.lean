@@ -381,11 +381,20 @@ namespace CyclicOrdering
 
 open Cslib.Complexity
 
+/-- **Satisfiability with three literals per clause is NP-hard** (`cook`; S. A. Cook, *The
+complexity of theorem-proving procedures*, STOC 1971, and R. M. Karp, *Reducibility among
+combinatorial problems*, 1972, which Galil and Megiddo cite), for clauses of three literals on
+distinct variables: `Cslib.Complexity.EUThreeSAT_npHard` of the CSLib frontier library, which
+derives it from its Cook–Levin theorem. -/
+theorem euThreeSAT_npHard : NPHard encCNF EUThreeSAT :=
+  EUThreeSAT_npHard
+
 /-- Cyclic Ordering is NP-hard. -/
 theorem problem_npHard : NPHard encInstance problem :=
-  EUThreeSAT_npHard.trans GalilMegiddo.polyTimeReducible_EUThreeSAT_problem
+  euThreeSAT_npHard.trans GalilMegiddo.polyTimeReducible_EUThreeSAT_problem
 
-/-- **Cyclic Ordering is NP-complete** (Galil, Megiddo 1977). -/
+/-- **Cyclic Ordering is NP-complete** (`np-complete`, Galil, Megiddo 1977: "This will imply, by
+definition, that cyclic ordering is NP-complete"). -/
 theorem problem_npComplete : NPComplete encInstance problem :=
   ⟨problem_mem_NP, problem_npHard⟩
 

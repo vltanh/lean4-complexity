@@ -79,7 +79,7 @@ def reduce (F : CNF3 r p) :
     List (Fin (r * 3 + p * 5) × Fin (r * 3 + p * 5) × Fin (r * 3 + p * 5)) :=
   (instanceOn F).map (mapTriple (elemEquiv r p))
 
-/-- The instance has `10p` triples (Galil, Megiddo 1977: "not more than `10p`"). -/
+/-- The instance has `10p` triples (`size`, Galil, Megiddo 1977: "not more than `10p`"). -/
 theorem length_reduce (F : CNF3 r p) : (reduce F).length = 10 * p := by
   simp [reduce, instanceOn, delta0, List.length_flatMap]
   omega
@@ -334,7 +334,7 @@ theorem pos_injective (F : CNF3 r p) (σ : Fin r → Bool) : Injective (pos F σ
     have hqq : (q : ℕ) = q' := by omega
     rw [Fin.ext hνν, Fin.ext hqq]
 
-/-- **Corollary 2** (Galil, Megiddo 1977). The set `S` of the literals that hold under `σ` meets
+/-- **Corollary 2** (`cor2`, Galil, Megiddo 1977). The set `S` of the literals that hold under `σ` meets
 every clause exactly when `Δ_1 ∪ … ∪ Δ_p` is consistent.
 
 For "only if", the source takes the cyclic ordering `C₀` of `A` whose block of `u_τ` is
@@ -381,7 +381,7 @@ theorem holds_iff {f : Elem r p → ℕ} (hf : Injective f) (ℓ : Literal r) :
   cases s <;> simp only [Literal.Holds, cot] <;> simp
   exact ⟨fun h1 h2 => hnot ⟨h1, h2⟩, fun h => hor.resolve_right h⟩
 
-/-- **Theorem 3** (Galil, Megiddo 1977). A formula with three literals in each clause, on distinct
+/-- **Theorem 3** (`thm3`, Galil, Megiddo 1977). A formula with three literals in each clause, on distinct
 variables in increasing order, is satisfiable exactly when its instance of Cyclic Ordering,
 `Δ⁰_1 ∪ … ∪ Δ⁰_p`, is satisfiable. -/
 theorem theorem3 {F : CNF3 r p} (hF : F.IsOrdered) : F.Satisfiable ↔ Satisfiable (reduce F) := by

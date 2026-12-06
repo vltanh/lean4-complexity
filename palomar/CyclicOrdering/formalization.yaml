@@ -1,0 +1,111 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Cyclic ordering is NP-complete"
+  description: >-
+    A formalization of Z. Galil and N. Megiddo, "Cyclic ordering is NP-complete", Theoretical
+    Computer Science 5 (1977) 179-182. An instance of Cyclic Ordering is a set of triples of
+    elements; it is consistent when some cyclic ordering of the elements derives every triple.
+
+
+    Proved: Cyclic Ordering is NP-complete, with polynomial time on CSLib's multi-tape Turing
+    machines and NP and NP-hardness by polynomial-time verifiers and many-one reductions. The
+    source's Lemma 1 (the gadget of a clause is consistent exactly when the set of true literals
+    meets the clause: the source's table of orderings and its chains of implications), Corollary 2
+    and Theorem 3 (a formula is satisfiable exactly when its instance is consistent) are proved by
+    the source's arguments; the reduction is computed on formulas in binary and proved
+    polynomial-time; and the problem is proved to be in NP, with certificates listing the elements.
+  authors:
+    - "The-Anh Vu-Le"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "The-Anh Vu-Le"
+
+classification:
+  arxiv: ["cs.CC", "math.CO"]
+  msc2020: ["68Q17", "68Q25", "06A05"]
+
+sources:
+  - title: "Cyclic ordering is NP-complete"
+    authors:
+      - "Zvi Galil"
+      - "Nimrod Megiddo"
+    id: "doi:10.1016/0304-3975(77)90005-6"
+    type: "article"
+    location: "Theoretical Computer Science 5 (1977) 179-182, https://doi.org/10.1016/0304-3975(77)90005-6"
+    relationship: "formalizes"
+    author_endorsement: "not-contacted"
+  - title: "The complexity of theorem-proving procedures"
+    authors:
+      - "Stephen A. Cook"
+    type: "article"
+    location: "Proceedings of the 3rd Annual ACM Symposium on Theory of Computing (1971) 151-158, https://doi.org/10.1145/800157.805047"
+    relationship: "background"
+    note: "Satisfiability with three literals per clause is NP-complete, which the source takes from Cook and Karp. Used as the NP-hardness of 3-SAT with three distinct variables per clause proved in the CSLib frontier library (Cslib.Complexity.EUThreeSAT_npHard), from its Cook-Levin theorem."
+
+related_formalizations:
+  - id: "https://github.com/cslib-community/cslib-frontier"
+    relationship: "dependency"
+    note: "Polynomial-time computation on multi-tape Turing machines, NP, polynomial-time reductions, and the NP-completeness of 3-SAT with three distinct variables per clause, on which the NP-hardness of Cyclic Ordering rests."
+
+status:
+  scope: >-
+    Every claim of the source is formalized and proved: that Cyclic Ordering is in NP, Lemma 1,
+    Corollary 2, Theorem 3, the size of the instance and the NP-completeness. The source assumes
+    without argument that the three literals of each clause are on distinct variables in increasing
+    order; the reduction starts from 3-SAT with three distinct variables per clause, NP-complete in
+    the CSLib frontier library, and sorts the literals of each clause.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["claude-opus-5-5"]
+      framework: "Claude Code (VS Code extension, Claude Agent SDK)"
+      tool_setup: "The formalize-math-paper skill (https://github.com/vltanh/formalize-math-paper); one agent that compiled against a local Lean toolchain (Lean and Mathlib v4.37.0-rc1)."
+      cost:
+        wall_time: "about 3 hours of agent time"
+        spend_usd: "not tracked"
+        hardware: "local machine for Lean; models via API"
+      prompting_notes: "The maintainer asked for the NP-completeness of Cyclic Ordering to be formalized in full, in a package of its own built on an existing Lean library of complexity theory."
+  spend_usd: "not tracked"
+  notes: "The formalization was written by an AI agent following the formalize-math-paper skill, under the direction of The-Anh Vu-Le."
+
+fidelity:
+  divergences: >-
+    The source's problem is on a finite set of elements; here an instance is a list of triples of
+    natural numbers, and consistency is injective positions of the natural numbers satisfying every
+    triple; for the elements of Fin n this is equivalent to the source's definition by linear
+    orderings up to rotation (CyclicOrdering.satisfiable_iff_mem_problem,
+    CyclicOrdering.isCyclic_rotate). The source's assumption that the clauses have three literals on
+    distinct variables in increasing order is replaced by a reduction from 3-SAT with three distinct
+    variables per clause, with the literals of each clause sorted.
+
+review:
+  status: "unreviewed"
+  reviewers: []
+  notes: "No human has reviewed the formalization. Comparator checks the Challenge against the Solution."
+
+alignment:
+  namespace: "CyclicOrderingChallenge"
+  statements:
+    - source: "Title: cyclic ordering is NP-complete"
+      lean: "CyclicOrderingChallenge.cyclicOrdering_npComplete"
+      module: "CyclicOrdering.Challenge"
+      status: "proved"
+      note: "Cyclic Ordering, with instances encoded in binary, is in NP and NP-hard under polynomial-time many-one reductions."
+    - source: "The definition of the problem (example)"
+      lean: "CyclicOrderingChallenge.mem_cyclicOrdering_example"
+      module: "CyclicOrdering.Challenge"
+      status: "proved"
+      note: "The triples 012 and 120 are derived from one cyclic ordering."
+    - source: "The definition of the problem (example)"
+      lean: "CyclicOrderingChallenge.not_mem_cyclicOrdering_example"
+      module: "CyclicOrdering.Challenge"
+      status: "proved"
+      note: "A triple and its reverse are not derived from one cyclic ordering."
+
+acknowledgements: "Built on Lean 4, Mathlib, CSLib and the CSLib frontier library. The formalization follows the paper by Zvi Galil and Nimrod Megiddo."

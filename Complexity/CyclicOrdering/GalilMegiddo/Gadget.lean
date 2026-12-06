@@ -101,7 +101,7 @@ theorem not_consistent_delta0 (p : Pt → ℕ) (h0 : ∀ t ∈ delta0, CyclicBy 
   have lmn := (jkl.trans jlm).trans kmn
   exact lmn.not_reverse nml
 
-/-- **Lemma 1** (Galil, Megiddo 1977), for one clause. The set `S` of literals meets the clause
+/-- **Lemma 1** (`lem1`, Galil, Megiddo 1977), for one clause. The set `S` of literals meets the clause
 `x ∨ y ∨ z` exactly when `Δ` is consistent. -/
 theorem lemma1 (sx sy sz : Bool) : (sx || sy || sz) = true ↔ SatisfiableOn (delta sx sy sz) := by
   constructor

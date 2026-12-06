@@ -107,6 +107,38 @@ theorem cyclicPos_eq_true_iff {α : Type*} (f : α → ℕ) (t : α × α × α)
 /-- The elements of the triples, with repetitions. -/
 def elements (C : List (ℕ × ℕ × ℕ)) : List ℕ := C.flatMap fun t => [t.1, t.2.1, t.2.2]
 
+theorem length_elements (C : List (ℕ × ℕ × ℕ)) : (elements C).length = 3 * C.length := by
+  induction C with
+  | nil => rfl
+  | cons t C ih =>
+    simp only [elements, List.flatMap_cons, List.length_append, List.length_cons,
+      List.length_nil] at ih ⊢
+    rw [ih]
+    ring
+
+/-- Renaming the elements, injectively on those that occur, keeps an instance consistent and
+inconsistent. -/
+theorem satisfiableOn_map_iff_of_injOn {g : ℕ → ℕ} {C : List (ℕ × ℕ × ℕ)}
+    (hg : Set.InjOn g {x | x ∈ elements C}) :
+    SatisfiableOn (C.map (mapTriple g)) ↔ SatisfiableOn C := by
+  classical
+  let g' : ℕ → ℕ := fun x => if x ∈ elements C then 2 * g x else 2 * x + 1
+  have hg' : Injective g' := fun x y h => by
+    by_cases hx : x ∈ elements C <;> by_cases hy : y ∈ elements C <;>
+      simp only [g', hx, hy, ite_true, ite_false] at h
+    · exact hg hx hy (by omega)
+    all_goals omega
+  have hmem : ∀ t ∈ C, t.1 ∈ elements C ∧ t.2.1 ∈ elements C ∧ t.2.2 ∈ elements C :=
+    fun t ht => ⟨List.mem_flatMap.2 ⟨t, ht, by simp⟩, List.mem_flatMap.2 ⟨t, ht, by simp⟩,
+      List.mem_flatMap.2 ⟨t, ht, by simp⟩⟩
+  have heq : (C.map (mapTriple g)).map (mapTriple fun x => 2 * x) = C.map (mapTriple g') := by
+    rw [List.map_map]
+    refine List.map_congr_left fun t ht => ?_
+    obtain ⟨h1, h2, h3⟩ := hmem t ht
+    simp [mapTriple, g', h1, h2, h3]
+  have h2 : Injective fun x : ℕ => 2 * x := fun x y h => by simp only at h; omega
+  rw [← satisfiableOn_map_iff h2, heq, satisfiableOn_map_iff hg']
+
 /-- Positions that order the three elements of a triple alike satisfy it alike. -/
 theorem cyclicBy_congr_triple {f g : ℕ → ℕ} {t : ℕ × ℕ × ℕ}
     (h : ∀ x ∈ [t.1, t.2.1, t.2.2], ∀ y ∈ [t.1, t.2.1, t.2.2], f x < f y ↔ g x < g y) :
@@ -196,7 +228,7 @@ theorem length_encList_certificate_le (f : ℕ → ℕ) (C : List (ℕ × ℕ ×
     length_encProd]
   omega
 
-/-- **Cyclic Ordering is in NP** (Galil, Megiddo 1977: "Our problem is obviously in NP"). A
+/-- **Cyclic Ordering is in NP** (`np`, Galil, Megiddo 1977: "Our problem is obviously in NP"). A
 certificate lists the elements; it is accepted when the positions of their first occurrences
 satisfy every triple. -/
 theorem problem_mem_NP : problem ∈ NP encInstance :=

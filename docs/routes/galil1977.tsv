@@ -1,0 +1,12 @@
+# The routes of the proofs of Z. Galil, N. Megiddo, Cyclic ordering is NP-complete, Theor. Comput. Sci. 5 (1977)
+# 179-182, and of the results it cites: which results each proof uses.
+# Columns: label, environment, the source proves it (1/0), results used.
+# The source has no TeX source: the rows are written by hand from the published text. Every label is assigned here
+# and appears in the docstrings of the Lean results. Claims in running text have labels named after their content.
+np	claim	1
+lem1	lemma	1
+cor2	corollary	1	lem1
+thm3	theorem	1	cor2,lem1
+size	claim	1
+cook	theorem	0
+np-complete	theorem	1	np,thm3,cook

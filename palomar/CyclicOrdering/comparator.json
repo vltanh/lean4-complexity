@@ -1,0 +1,12 @@
+{
+  "challenge_module": "CyclicOrdering.Challenge",
+  "solution_module": "CyclicOrdering.Solution",
+  "theorem_names": [
+    "CyclicOrderingChallenge.cyclicOrdering_npComplete",
+    "CyclicOrderingChallenge.mem_cyclicOrdering_example",
+    "CyclicOrderingChallenge.not_mem_cyclicOrdering_example"
+  ],
+  "definition_names": [],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
+  "enable_nanoda": true
+}
