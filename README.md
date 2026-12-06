@@ -1,5 +1,7 @@
 # Computational complexity in Lean
 
+[![Lean Action CI](https://github.com/vltanh/lean4-complexity/actions/workflows/lean_action_ci.yml/badge.svg)](https://github.com/vltanh/lean4-complexity/actions/workflows/lean_action_ci.yml)
+
 NP-completeness proofs in Lean 4 with Mathlib, on the polynomial-time computation, NP and
 many-one reductions of the [CSLib frontier library](https://github.com/cslib-community/cslib-frontier)
 (multi-tape Turing machines of [CSLib](https://github.com/leanprover/cslib)). It proves that Cyclic
