@@ -2,6 +2,8 @@ module
 
 public import Complexity.CyclicOrdering.Defs
 public import Complexity.CyclicOrdering.Basic
+public import Complexity.CyclicOrdering.Problem
 public import Complexity.CyclicOrdering.GalilMegiddo.Gadget
 public import Complexity.CyclicOrdering.GalilMegiddo.Reduction
+public import Complexity.CyclicOrdering.GalilMegiddo.NPComplete
 public import Complexity.SAT.Defs

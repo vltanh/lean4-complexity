@@ -14,6 +14,11 @@ name = "mathlib"
 scope = "leanprover-community"
 rev = "v4.37.0-rc1"
 
+[[require]]
+name = "cslib-frontier"
+git = "https://github.com/cslib-community/cslib-frontier"
+rev = "2a214a6b5c78e50ffe3a27f1f8cf0b8bada34a16"
+
 [[lean_lib]]
 name = "Complexity"
 globs = ["Complexity.*"]
