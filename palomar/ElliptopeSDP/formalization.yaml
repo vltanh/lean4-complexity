@@ -1,0 +1,155 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "The semidefinite program over the elliptope is approximated in polynomial time"
+  description: >-
+    The elliptope is the set of positive semidefinite real matrices of a given size with ones on
+    the diagonal. For a symmetric integer matrix B, the program maximizes tr(BX) over it. It is the
+    semidefinite relaxation of maximum cut of M. X. Goemans and D. P. Williamson (1995).
+
+
+    Proved: one function, computable in polynomial time on CSLib's multi-tape Turing machines,
+    takes B and a number k, both in binary, to a rational matrix that belongs to the elliptope and
+    whose value is within 1/k of the maximum. The error may therefore be exponentially small in the
+    length of the input. The algorithm follows the central path of the dual program with a
+    logarithmic barrier, one Newton step for each increase of the parameter, in the manner of
+    Yu. Nesterov and A. Nemirovskii (1994). It computes with integers: linear systems are solved
+    exactly by the method of Faddeev and Le Verrier, and the points are rounded to a fixed
+    denominator. Its convergence, the bounds on all its numbers and its running time are proved.
+  authors:
+    - "The-Anh Vu-Le"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "The-Anh Vu-Le"
+
+classification:
+  arxiv: ["math.OC", "cs.CC", "cs.DS"]
+  msc2020: ["90C22", "90C51", "90C60", "68Q25"]
+
+sources:
+  - title: "Interior-Point Polynomial Algorithms in Convex Programming"
+    authors:
+      - "Yurii Nesterov"
+      - "Arkadii Nemirovskii"
+    id: "doi:10.1137/1.9781611970791"
+    type: "book"
+    location: "SIAM Studies in Applied Mathematics 13 (1994), Section 3.2, https://doi.org/10.1137/1.9781611970791"
+    relationship: "adapts"
+    author_endorsement: "not-contacted"
+    note: "Path following with a barrier and one Newton step for each increase of the parameter. The parameter grows here by the factor 1 + 1/(8n), where the book's grows by 1 + O(1/sqrt(n)), so the number of rounds is of order n log instead of sqrt(n) log; the path starts at an explicit point instead of a preliminary stage; and the estimates are proved directly for this program, not through self-concordance."
+  - title: "On the Turing model complexity of interior point methods for semidefinite programming"
+    authors:
+      - "Etienne de Klerk"
+      - "Frank Vallentin"
+    id: "doi:10.1137/15M103114X"
+    type: "article"
+    location: "SIAM Journal on Optimization 26 (2016) 1944-1961, Theorem 1.1, https://arxiv.org/abs/1507.03549"
+    relationship: "independently-proves"
+    author_endorsement: "not-contacted"
+    note: "Theorem 1.1, which the article attributes to Groetschel, Lovasz and Schrijver (by the ellipsoid method) and proves by a primal interior point method with rounding: a semidefinite program with rational data, a known rational interior point and known radii is approximated in polynomial time on a Turing machine. The program over the elliptope is an instance of it, proved here by a dual method."
+  - title: "Improved approximation algorithms for maximum cut and satisfiability problems using semidefinite programming"
+    authors:
+      - "Michel X. Goemans"
+      - "David P. Williamson"
+    id: "doi:10.1145/227683.227684"
+    type: "article"
+    location: "Journal of the ACM 42 (1995) 1115-1145, https://doi.org/10.1145/227683.227684"
+    relationship: "background"
+    note: "The program is the semidefinite relaxation of maximum cut. The article cites the ellipsoid method and interior point methods for its approximation in polynomial time. The rounding is not part of this formalization."
+  - title: "Solving large-scale sparse semidefinite programs for combinatorial optimization"
+    authors:
+      - "Steven J. Benson"
+      - "Yinyu Ye"
+      - "Xiong Zhang"
+    id: "doi:10.1137/S1052623497328008"
+    type: "article"
+    location: "SIAM Journal on Optimization 10 (2000) 443-461, https://doi.org/10.1137/S1052623497328008"
+    relationship: "background"
+    note: "Dual scaling, whose Newton matrix (the squares of the entries of the inverse slack) and primal candidate are those of the algorithm here; its steps are controlled by a potential function. The article could not be opened: this account rests on S. J. Benson and Y. Ye, DSDP5: software for semidefinite programming, Preprint ANL/MCS-P1289-0905 (2005)."
+
+related_formalizations:
+  - id: "https://github.com/cslib-community/cslib-frontier"
+    relationship: "builds-on"
+    note: "Polynomial-time computation on multi-tape Turing machines. The library also has the central-cut ellipsoid method over exact real numbers and the analysis of the Goemans-Williamson rounding, which are not used here and do not solve the semidefinite program in polynomial time."
+  - id: "arXiv:2611.25174"
+    relationship: "independent"
+    note: "Hart, Formally Verified Semidefinite Programming: a first-order solver in Rust, verified in Verus, whose convergence is not verified. It was not used."
+  - id: "arXiv:1403.1861"
+    relationship: "independent"
+    note: "Wang and others, Credible Autocoding of Convex Optimization Algorithms: annotations of generated code for an interior point method, towards a proof with PVS and Frama-C. It was not used."
+  - id: "https://github.com/validsdp/validsdp"
+    relationship: "independent"
+    note: "ValidSDP: Coq tactics that prove multivariate inequalities with the help of semidefinite programming solvers. It was not used."
+
+status:
+  scope: >-
+    The approximation in polynomial time of the program that maximizes tr(BX) over the elliptope,
+    for symmetric integer matrices B and an additive error 1/k: the algorithm, its convergence, the
+    bounds on its numbers and its running time. The general theory of semidefinite programming,
+    self-concordant barriers and the rounding to a cut are not formalized.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["claude-opus-5-6"]
+      framework: "Claude Code 2.1.354"
+      tool_setup: "The formalize-math-paper skill (https://github.com/vltanh/formalize-math-paper); one agent for the formalization, one independent reviewer, and one agent for the documents and this entry, coordinated by a main session. The agents compiled against a local Lean toolchain (Lean and Mathlib v4.37.0-rc1)."
+      cost:
+        wall_time: "17 minutes for the formalization; 8 minutes for the review and 23 minutes for the documents and entries, both shared with the Minimum Bisection part of the same package"
+        spend_usd: "not tracked"
+        hardware: "local machine for Lean; models via API"
+      prompting_notes: "The task given to the formalizing agent: a proof that the semidefinite program over the elliptope is approximated in polynomial time on Turing machines, on the complexity theory of the CSLib frontier library."
+  spend_usd: "not tracked"
+  notes: "The formalization, the documents and this entry were written on 21 December 2026 by Claude (Anthropic's Claude Opus 5.6) following the formalize-math-paper skill, under the direction of The-Anh Vu-Le."
+
+fidelity:
+  divergences: >-
+    The statement is that of the general theorem for one family of programs, with integer matrices
+    B, an additive error 1/k, and no radii in the input, since the elliptope has explicit ones. The
+    matrix B is symmetric in the statement; the general case is that of B plus its transpose
+    (ElliptopeSDP.approx_add_transpose). The algorithm departs from Nesterov and Nemirovskii's
+    path following in the rate of the parameter, 1 + 1/(8n) instead of 1 + O(1/sqrt(n)), in the
+    unbounded domain of the dual program and in the explicit starting point. It shares the Newton
+    matrix and the primal candidate of dual scaling, but follows the path instead of reducing a
+    potential.
+
+review:
+  status: "agent-reviewed"
+  reviewers:
+    - "Claude Opus 5.6 (claude-opus-5-6), one independent agent, one round: the statements, the definitions and the attributions against the sources, with test theorems on small matrices"
+  notes: "No human has reviewed the formalization. The review found no false statement; its corrections of attributions and docstrings are applied, and its test theorems are among the compared theorems. Comparator checks the Challenge against the Solution."
+
+alignment:
+  namespace: "ElliptopeSDPChallenge"
+  statements:
+    - source: "de Klerk and Vallentin 2016, Theorem 1.1, for the program over the elliptope"
+      lean: "ElliptopeSDPChallenge.exists_polyTime_approx"
+      module: "ElliptopeSDP.Challenge"
+      status: "proved"
+      note: "A function computable in polynomial time takes a symmetric integer matrix B and k in binary to a rational matrix of the elliptope whose value is within 1/k of every value on the elliptope."
+    - source: "Goemans and Williamson 1995, the program as a relaxation"
+      lean: "ElliptopeSDPChallenge.vecMulVec_mem_elliptope"
+      module: "ElliptopeSDP.Challenge"
+      status: "proved"
+      note: "The matrices of the sign vectors belong to the elliptope."
+    - source: "Goemans and Williamson 1995, the program as a relaxation"
+      lean: "ElliptopeSDPChallenge.value_vecMulVec"
+      module: "ElliptopeSDP.Challenge"
+      status: "proved"
+      note: "The value of the program at the matrix of a vector is the quadratic form of B."
+    - source: "The definition of the elliptope (example)"
+      lean: "ElliptopeSDPChallenge.mem_elliptope_two_iff"
+      module: "ElliptopeSDP.Challenge"
+      status: "proved"
+      note: "The elliptope of size two: the entry off the diagonal is between -1 and 1."
+    - source: "The definition of the program (example)"
+      lean: "ElliptopeSDPChallenge.isGreatest_value_triangle"
+      module: "ElliptopeSDP.Challenge"
+      status: "proved"
+      note: "The program of the triangle, with the entries -1 off the diagonal, has the value 3."
+
+acknowledgements: "Built on Lean 4, Mathlib, CSLib and the CSLib frontier library."

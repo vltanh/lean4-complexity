@@ -19,8 +19,9 @@ import CslibFrontier.Computability.Machines.Turing.MultiTape.Encodings.Length
 
 Matrices are encoded as lists of rows of integers in signed binary, and numbers in binary. The
 operations on matrices are sums and tables over ranges of indices. The two loops need a bound on
-their states: the numbers of the method of Faddeev and LeVerrier grow by a constant factor in each
-step, and the points of the path are kept below a bound by the algorithm itself.
+their states: the numbers of the method of Faddeev and LeVerrier grow by at most the same factor in
+each step, whose length is polynomial in that of the input, and the points of the path are kept
+below a bound by the algorithm itself.
 
 ## Main definitions
 
@@ -156,7 +157,8 @@ theorem natAbs_sumTo_le {n : ℕ} {f : ℕ → ℤ} {b : ℕ} (h : ∀ i, (f i).
     ((Finset.sum_le_card_nsmul _ (fun i : Fin n => (f i).natAbs) b fun i _ => h i).trans ?_)
   simp
 
-/-- The factor by which the numbers of the method grow in a step. -/
+/-- A bound on the factor by which the numbers of the method grow in a step, for a matrix of size
+`n` whose entries have absolute values that sum to at most `a`. -/
 def growthFactor (n a : ℕ) : ℕ := (n * (n * a) + 1) * (n * a + 1)
 
 /-- A state of the method with numbers at most `μ`: a matrix with at most `n` rows, each of length

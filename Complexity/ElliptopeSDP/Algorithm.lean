@@ -10,9 +10,9 @@ public import Mathlib.Logic.Function.Iterate
 /-!
 # An integer path-following algorithm for the elliptope program
 
-Input: the rows of a symmetric integer matrix `B` of size `n` and a number `k`. Output: the rows of
-an integer matrix and a positive denominator; the rational matrix they give belongs to the elliptope
-and maximizes `tr (B X)` over it up to `1 / k`.
+Input: the rows of a symmetric integer matrix `B` of size `n` and a number `k ≥ 1`. Output: the rows
+of an integer matrix and a positive denominator; the rational matrix they give belongs to the
+elliptope and maximizes `tr (B X)` over it up to `1 / k`.
 
 The algorithm follows the central path of the dual program, with the slack `S = diag(z) - B`, for
 a barrier parameter `t` that grows. With `b = ∑ i j, |B i j|`, `q = 8 n k + 4 b` and `Q = 8 n q`,
@@ -104,8 +104,9 @@ def slackL (x : Input) (Z : List ℤ) : List (List ℤ) :=
 def sqL (n : ℕ) (N : List (List ℤ)) : List (List ℤ) := tab n fun i j => ent N i j * ent N i j
 
 /-- The data `((N, D), D', u)` of the Newton step at the point `Z` for the parameter `m`: the
-inverse `N / D` of the slack, the inverse `N' / D'` of the entrywise square of `N`, and
-`u = N' v` for `v i = Q ^ 2 * N i i - m * D`. The step is `D * u i / (Q ^ 2 * D')`. -/
+inverse `N / D` of the slack, the inverse `N' / D'` of the entrywise square of `N`, and `u = N' v`
+for `v i = Q ^ 2 * N i i - m * D`. The step for the numerators `Z i`, in units of `1 / Q`, is
+`D * u i / (Q ^ 2 * D')`. -/
 def newtonL (x : Input) (m : ℕ) (Z : List ℤ) : (List (List ℤ) × ℤ) × ℤ × List ℤ :=
   let p := invL (size x) (slackL x Z)
   let r := invL (size x) (sqL (size x) p.1)

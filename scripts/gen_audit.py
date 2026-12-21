@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate scripts/Audit.lean from its template, with one `import all` line per module.
 
-The modules are those of this package: `Complexity/` and the Solution in `palomar/`. The module
+The modules are those of this package: `Complexity/` and the Solutions in `palomar/`. The module
 system hides their proofs from a plain `import`, and the audit must see them.
 
 Run from the repository root: python3 scripts/gen_audit.py [--check]
@@ -13,7 +13,7 @@ import sys
 ROOT = Path(__file__).resolve().parent.parent
 TEMPLATE = (ROOT / 'scripts' / 'Audit.lean.in').read_text()
 OWN = 'Complexity'
-SOLUTIONS = ['CyclicOrdering.Solution']
+SOLUTIONS = ['CyclicOrdering.Solution', 'ElliptopeSDP.Solution', 'MinimumBisection.Solution']
 REQUIRED = {}   # Lake package -> module root
 
 

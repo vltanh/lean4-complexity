@@ -17,7 +17,11 @@ public import Complexity.ElliptopeSDP.NewtonStep
 public import Complexity.ElliptopeSDP.PathFollowing
 public import Complexity.ElliptopeSDP.PolyTime
 public import Complexity.ElliptopeSDP.Approximation
+public import Complexity.ElliptopeSDP.Statement
+public import Complexity.ElliptopeSDP.Bridge
 public import Complexity.MinBisection.Problem
 public import Complexity.MinBisection.Reduction
 public import Complexity.MinBisection.NPComplete
+public import Complexity.MinBisection.Statement
+public import Complexity.MinBisection.Bridge
 public import Complexity.SAT.Defs

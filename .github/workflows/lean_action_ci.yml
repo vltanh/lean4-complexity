@@ -22,15 +22,19 @@ jobs:
       - uses: actions/checkout@v7
       - uses: leanprover/lean-action@v1
       # The audit sees a module's proofs only through its own `import all` line: every module of
-      # Complexity/ and the Solution of the Palomar entry. scripts/gen_audit.py generates them.
+      # Complexity/ and the Solutions of the Palomar entries. scripts/gen_audit.py generates them.
       - name: Check that the audit imports every module of the library
         run: python3 scripts/gen_audit.py --check
       - name: Audit axioms and dependencies
         run: lake env lean scripts/Audit.lean
-      # The routes of the source's proofs (docs/routes/galil1977.tsv, written from the text).
-      - name: Check that the proofs follow the routes of the source's proofs
-        run: python3 scripts/route_check.py check docs/routes/galil1977.tsv
-      - name: Check that the Challenge's copy of the definitions is current
+      # The routes of the sources' proofs (docs/routes/, written from the texts), with the recorded
+      # differences.
+      - name: Check that the proofs follow the routes of the sources' proofs
+        run: |
+          python3 scripts/route_check.py check docs/routes/galil1977.tsv
+          python3 scripts/route_check.py check docs/routes/garey1976.tsv \
+            --accept docs/routes/garey1976_differences.tsv
+      - name: Check that the Challenges' copies of the definitions are current
         run: python3 scripts/sync_challenge_defs.py --check
       - name: Check that the README's links to the code are current
         run: python3 scripts/linkify_docs.py --check

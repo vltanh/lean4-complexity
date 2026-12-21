@@ -1,0 +1,3 @@
+# The differences between the routes of garey1976.tsv and those of the Lean proofs, with their reasons.
+gjs-maxcut	-gjs-thm1.1	the NP-hardness of Simple Max Cut is SimpleMaxCut_npHard of the CSLib frontier library, which reduces from not-all-equal satisfiability with three literals per clause, not through Max Sat2
+gjs-maxcut	-gjs-thm1.2	the NP-hardness of Simple Max Cut is SimpleMaxCut_npHard of the CSLib frontier library, whose reduction goes through a multigraph whose edges are subdivided

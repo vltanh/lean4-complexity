@@ -41,17 +41,20 @@ from pathlib import Path
 # The Markdown documents to process.
 DOCS = ['README.md']
 # Namespaces in which the documents name declarations without their prefix, most specific last.
-NAMESPACES = ['CyclicOrdering', 'CyclicOrderingChallenge']
+NAMESPACES = ['CyclicOrdering', 'CyclicOrderingChallenge', 'MinimumBisectionChallenge',
+              'ElliptopeSDPChallenge']
 NAMESPACES_BY_DIR = {}
-# Top-level module names: the library's, and the Palomar entry's Challenge and Solution.
-MODULE_ROOTS = ('Complexity', 'CyclicOrdering')
+# Top-level module names: the library's, and those of the Palomar entries' Challenges and Solutions.
+MODULE_ROOTS = ('Complexity', 'CyclicOrdering', 'ElliptopeSDP', 'MinimumBisection')
 # The modules whose declarations win when a name is declared in several modules: the library's
-# definitions of the statement, then the Challenge.
-PREFERRED_MODULE = ('Complexity.CyclicOrdering.Statement', 'CyclicOrdering.Challenge')
-# The source directory of the Palomar entry's modules.
-SOURCE_DIRS = {'CyclicOrdering': 'palomar'}
+# definitions of the statements, then the Challenges.
+PREFERRED_MODULE = ('Complexity.CyclicOrdering.Statement', 'Complexity.ElliptopeSDP.Statement',
+                    'Complexity.MinBisection.Statement', 'CyclicOrdering.Challenge',
+                    'ElliptopeSDP.Challenge', 'MinimumBisection.Challenge')
+# The source directory of the Palomar entries' modules.
+SOURCE_DIRS = {'CyclicOrdering': 'palomar', 'ElliptopeSDP': 'palomar', 'MinimumBisection': 'palomar'}
 # Directories against which the paths in the documents are resolved.
-PATH_BASES = {'': ['.github/workflows', 'palomar/CyclicOrdering', 'docs/routes']}
+PATH_BASES = {'': ['.github/workflows', 'palomar', 'docs/routes']}
 # Paths that are never linked.
 PRIVATE = ('notes',)
 # Libraries beyond Mathlib whose names link to GitHub.

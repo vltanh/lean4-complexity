@@ -23,13 +23,15 @@ from pathlib import Path
 
 # ---- configuration -------------------------------------------------------------------------
 # The library module that holds the shared definitions, and the Challenge file.
-DEFS = 'Complexity/CyclicOrdering/Statement.lean'
-CHALLENGE = 'palomar/CyclicOrdering/Challenge.lean'
+DEFS = ''
+CHALLENGE = ''
 # With several papers, one (definitions module, Challenge) pair per paper, e.g.
 #   PAIRS = [('ProjectName/PaperA/Defs.lean', 'palomar/PaperA/Challenge.lean'),
 #            ('ProjectName/PaperB/Defs.lean', 'palomar/PaperB/Challenge.lean')]
 # When PAIRS is empty, the single pair (DEFS, CHALLENGE) is used.
-PAIRS = []
+PAIRS = [('Complexity/CyclicOrdering/Statement.lean', 'palomar/CyclicOrdering/Challenge.lean'),
+         ('Complexity/ElliptopeSDP/Statement.lean', 'palomar/ElliptopeSDP/Challenge.lean'),
+         ('Complexity/MinBisection/Statement.lean', 'palomar/MinimumBisection/Challenge.lean')]
 # The marker lines around the shared block, in both files.
 BEGIN = '-- BEGIN SHARED DEFINITIONS\n'
 END = '-- END SHARED DEFINITIONS\n'

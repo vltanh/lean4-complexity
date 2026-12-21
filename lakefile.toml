@@ -1,7 +1,7 @@
 name = "Complexity"
 version = "0.1.0"
 keywords = ["math", "computability", "complexity"]
-description = "Computational complexity in Lean 4 with Mathlib: polynomial-time reductions, NP, NP-completeness"
+description = "Computational complexity in Lean 4 with Mathlib: NP-completeness by polynomial-time reductions, and semidefinite programming in polynomial time"
 defaultTargets = ["Complexity", "Palomar"]
 
 [leanOptions]
@@ -23,9 +23,13 @@ rev = "2a214a6b5c78e50ffe3a27f1f8cf0b8bada34a16"
 name = "Complexity"
 globs = ["Complexity.*"]
 
-# The Palomar entry CyclicOrdering: its Challenge and Solution, the modules CyclicOrdering.Challenge
-# and CyclicOrdering.Solution of the source directory palomar/.
+# The Palomar entries: the Challenge and the Solution of each, the modules <Entry>.Challenge and
+# <Entry>.Solution of the source directory palomar/.
 [[lean_lib]]
 name = "Palomar"
 srcDir = "palomar"
-roots = ["CyclicOrdering.Challenge", "CyclicOrdering.Solution"]
+roots = [
+  "CyclicOrdering.Challenge", "CyclicOrdering.Solution",
+  "ElliptopeSDP.Challenge", "ElliptopeSDP.Solution",
+  "MinimumBisection.Challenge", "MinimumBisection.Solution",
+]

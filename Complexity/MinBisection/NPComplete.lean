@@ -13,14 +13,19 @@ import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime
 /-!
 # Minimum Bisection is NP-complete
 
-M. R. Garey, D. S. Johnson, L. Stockmeyer, *Some simplified NP-complete graph problems*, Theor.
-Comput. Sci. 1 (1976) 237–267, Theorem 1.3: the reduction from Simple Max Cut
-(`Cslib.Complexity.SimpleMaxCut`, NP-complete in the CSLib frontier library) on encoded instances,
-for bisections without distinguished vertices.
+The reduction of M. R. Garey, D. S. Johnson and L. Stockmeyer (*Some simplified NP-complete graph
+problems*, Theor. Comput. Sci. 1 (1976) 237–267, Theorem 1.3) from Simple Max Cut, on encoded
+instances, for bisections without distinguished vertices. The source proves that Simple Max Cut is
+NP-hard by its Theorems 1.1 and 1.2, through the maximum satisfiability of clauses of two literals.
+Here this is `Cslib.Complexity.SimpleMaxCut_npHard` of the CSLib frontier library, which reduces
+from not-all-equal satisfiability with three literals per clause, through a multigraph whose edges
+are subdivided.
+
 For a graph `G` with `n` distinct declared vertices and a bound `W`, the vertices of `G'`
 (`MinBisection.paddedCompl`) are numbered `0, …, 2n - 1`: first those of `G`, in the order of
-their first declarations, and then the `n` further ones. The bound is `n² - W`. When `W > n²`, no
-cut of `G` has `W` edges, and the output is a single edge with the bound `0`.
+their first declarations, and then the `n` further ones. The bound is `n² - W`. The source does not
+treat the case `W > n²`: no cut of `G` has `W` edges, and the output is a single edge with the bound
+`0`, which has no bisection. Bounds are positive in the source and may be zero here.
 
 Every output is the instance of a simple graph on `Fin (2 * m)`, so Minimum Bisection is hard on
 these graphs (`MinBisection_npHard_simpleGraph`).
@@ -34,8 +39,8 @@ these graphs (`MinBisection_npHard_simpleGraph`).
 
 * `MinBisection.ofMaxCut_mem_iff`: correctness of the reduction.
 * `MinBisection.computableInPolyTime_ofMaxCut`: the reduction is computable in polynomial time.
-* `MinBisection_npHard`, `MinBisection_npComplete`: **Minimum Bisection is NP-complete** (Garey,
-  Johnson, Stockmeyer 1976).
+* `MinBisection_npHard`, `MinBisection_npComplete`: **Minimum Bisection is NP-complete**, by the
+  argument of Garey, Johnson and Stockmeyer.
 * `MinBisection_npHard_simpleGraph`: every problem of `NP` reduces in polynomial time to the
   question whether a simple graph on `Fin (2 * m)` has a set of `m` vertices with at most `K` edges
   to its complement.
@@ -173,7 +178,8 @@ theorem computableInPolyTime_edgeList_numberedCompl :
   convert h using 2 with G
   exact edgeList_eq fun _ _ hij => (and_iff_right hij.ne).symm
 
-/-- The reduction is computable in polynomial time. -/
+/-- The reduction is computable in polynomial time (`gjs-poly`, which Garey, Johnson and Stockmeyer
+leave to the reader). -/
 theorem computableInPolyTime_ofMaxCut :
     ComputableInPolyTime ofMaxCut encSimpleMaxCut encMinBisection := by
   have key (R : Graph → List ℕ) (E : Graph → List (ℕ × ℕ)) (y : MinBisectionInstance)
@@ -187,7 +193,8 @@ theorem computableInPolyTime_ofMaxCut :
     fun_prop
   exact key _ _ _ computableInPolyTime_numberedVertices computableInPolyTime_edgeList_numberedCompl
 
-/-- `SimpleMaxCut` reduces to `MinBisection` in polynomial time. -/
+/-- `SimpleMaxCut` reduces to `MinBisection` in polynomial time (`gjs-thm1.3`), by the argument of
+Garey, Johnson and Stockmeyer (1976, Theorem 1.3), whose problem has two distinguished vertices. -/
 theorem polyTimeReducible_SimpleMaxCut :
     PolyTimeReducible encSimpleMaxCut encMinBisection SimpleMaxCut MinBisection :=
   ⟨ofMaxCut, computableInPolyTime_ofMaxCut, fun x => (ofMaxCut_mem_iff x).symm⟩
@@ -205,13 +212,14 @@ end MinBisection
 /-! ### NP-completeness -/
 
 /-- **Minimum Bisection is NP-hard**, by the reduction of Garey, Johnson and Stockmeyer (1976,
-Theorem 1.3) from Simple Max Cut. -/
+Theorem 1.3) from Simple Max Cut, without their distinguished vertices. -/
 theorem MinBisection_npHard : NPHard encMinBisection MinBisection :=
   SimpleMaxCut_npHard.trans MinBisection.polyTimeReducible_SimpleMaxCut
 
-/-- **Minimum Bisection is NP-complete** (Garey, Johnson, Stockmeyer 1976): given a simple graph and
-a number `K` in binary, deciding whether some set of half of the vertices has at most `K` edges to
-its complement is NP-complete. -/
+/-- **Minimum Bisection is NP-complete** (`gjs-complete`), by the argument of Garey, Johnson and
+Stockmeyer (1976, Theorem 1.3), whose problem has two distinguished vertices: given a simple graph
+and a number `K` in binary, deciding whether some set of half of the vertices has at most `K` edges
+to its complement is NP-complete. -/
 theorem MinBisection_npComplete : NPComplete encMinBisection MinBisection :=
   ⟨MinBisection.mem_NP, MinBisection_npHard⟩
 

@@ -12,20 +12,30 @@ value `tr (B X)` is within `1 / k` of the maximum is computed in time polynomial
 `B`, with entries in signed binary, and in the length of `k`, in binary. The running time is in
 particular polynomial in `k` itself.
 
-The algorithm `ElliptopeSDP.approx` is the short-step logarithmic barrier method of Y. Nesterov and
-A. Nemirovskii (*Interior-point polynomial algorithms in convex programming*, SIAM 1994) for the
-dual program, with the dual scaling of S. J. Benson, Y. Ye and X. Zhang (*Solving large-scale sparse
-semidefinite programs for combinatorial optimization*, SIAM J. Optim. 10 (2000)), in integer
-arithmetic: linear systems are solved exactly, and the points are rounded to a fixed denominator.
+The algorithm `ElliptopeSDP.approx` is a logarithmic barrier method for the dual program: path
+following in the manner of Y. Nesterov and A. Nemirovskii (*Interior-point polynomial algorithms in
+convex programming*, SIAM 1994, Section 3.2), with one Newton step for each increase of the
+parameter. The parameter grows by the factor `1 + 1 / (8 n)`, where theirs is `1 + O(1 / √n)`, so
+the number of rounds is of order `n log` instead of `√n log`. They treat a bounded domain and find a
+first point near the path by a preliminary stage; the dual program has an unbounded domain, and the
+path starts at an explicit point. The matrix of the Newton step, whose entries are the squares of
+those of the inverse of the slack, and the primal solution are those of the dual scaling of S. J.
+Benson, Y. Ye and X. Zhang (*Solving large-scale sparse semidefinite programs for combinatorial
+optimization*, SIAM J. Optim. 10 (2000) 443–461), whose steps are controlled by a potential
+function. The arithmetic is that of integers: linear systems are solved exactly, and the points are
+rounded to a fixed denominator.
 
 ## Main results
 
 * `ElliptopeSDP.approx_mem_elliptope`, `ElliptopeSDP.trace_le_approx`: the output of the algorithm
   belongs to the elliptope and maximizes `tr (B X)` up to `1 / k`.
 * `ElliptopeSDP.approx_snd_pos`, `ElliptopeSDP.length_approx`: the shape of the output.
-* `ElliptopeSDP.exists_polyTime_approx`: **the program is approximated to error `1 / k` in time
-  polynomial in the size of `B` and in `k`**.
-* `ElliptopeSDP.exists_polyTime_approx_binary`: the same with `k` in binary.
+* `ElliptopeSDP.exists_polyTime_approx_binary`: **the program is approximated to error `1 / k` in
+  time polynomial in the lengths of `B` and of `k`, in binary**.
+* `ElliptopeSDP.exists_polyTime_approx`: in particular, in time polynomial in the length of `B` and
+  in `k` itself.
+* `ElliptopeSDP.approx_add_transpose`: the program of a matrix `B` that is not symmetric is solved
+  by the algorithm for `B + Bᵀ`.
 -/
 
 @[expose] public section
@@ -165,6 +175,30 @@ theorem trace_le_approx (hB : B.IsSymm) {k : ℕ} (hk : 0 < k) {Y : Matrix (Fin 
 
 end Correctness
 
+/-- **Matrices that are not symmetric.** On the elliptope `tr ((B + Bᵀ) X) = 2 tr (B X)`, so the
+output for the symmetric matrix `B + Bᵀ` is optimal up to `1 / k` for `B` too. -/
+theorem approx_add_transpose {n : ℕ} (B : Matrix (Fin n) (Fin n) ℤ) {k : ℕ} (hk : 0 < k) :
+    let X : Matrix (Fin n) (Fin n) ℝ :=
+      (ratMat n (approx (rows (B + Bᵀ), k))).map (Rat.cast : ℚ → ℝ)
+    X ∈ elliptope n ∧ ∀ Y ∈ elliptope n,
+      trace (B.map (Int.cast : ℤ → ℝ) * Y) ≤ trace (B.map (Int.cast : ℤ → ℝ) * X) + 1 / k := by
+  have hs : (B + Bᵀ).IsSymm := by rw [Matrix.IsSymm, transpose_add, transpose_transpose, add_comm]
+  have key : ∀ X ∈ elliptope n, trace ((B + Bᵀ).map (Int.cast : ℤ → ℝ) * X) =
+      2 * trace (B.map (Int.cast : ℤ → ℝ) * X) := fun X hX => by
+    have hX' : Xᵀ = X := by simpa using hX.1.isHermitian.eq
+    have e : (B + Bᵀ).map (Int.cast : ℤ → ℝ) =
+        B.map (Int.cast : ℤ → ℝ) + (B.map (Int.cast : ℤ → ℝ))ᵀ := by ext; simp
+    rw [e, Matrix.add_mul, trace_add, ← trace_transpose ((B.map _)ᵀ * X), transpose_mul,
+      transpose_transpose, hX', trace_mul_comm X]
+    ring
+  intro X
+  have hX : X ∈ elliptope n := approx_mem_elliptope hs hk
+  refine ⟨hX, fun Y hY => ?_⟩
+  have h := trace_le_approx hs hk hY
+  rw [key Y hY, key _ hX] at h
+  have : (0 : ℝ) ≤ 1 / k := by positivity
+  linarith
+
 /-! ### Polynomial time -/
 
 /-- The algorithm runs in polynomial time also for `k` in unary. -/
@@ -173,10 +207,8 @@ theorem computableInPolyTime_approx_unary :
       (encProd (encList (encList encIntBin)) encNat) :=
   computableInPolyTime_approx.comp ((fst _ _).prod (unary_to_binary.comp (snd _ _)))
 
-/-- **The semidefinite program over the elliptope is approximated in polynomial time.** For a
-symmetric integer matrix `B` and `k ≥ 1`, a rational matrix of the elliptope that maximizes
-`tr (B X)` up to `1 / k` is computed in time polynomial in the length of the rows of `B`, in signed
-binary, and in `k`. The output is the list of the rows of an integer matrix and a denominator. -/
+/-- The program is approximated to error `1 / k` in time polynomial in the length of the rows of `B`
+and in `k`: the case of `exists_polyTime_approx_binary` where `k` is given in unary. -/
 theorem exists_polyTime_approx : ∃ f : List (List ℤ) × ℕ → List (List ℤ) × ℕ,
     ComputableInPolyTime f (encProd (encList (encList encIntBin)) encUnary)
       (encProd (encList (encList encIntBin)) encNat) ∧
@@ -187,8 +219,12 @@ theorem exists_polyTime_approx : ∃ f : List (List ℤ) × ℕ → List (List �
   ⟨approx, computableInPolyTime_approx_unary, fun _ _ hB _ hk =>
     ⟨approx_mem_elliptope hB hk, fun _ hY => trace_le_approx hB hk hY⟩⟩
 
-/-- **The semidefinite program over the elliptope is approximated in polynomial time**, with `k` in
-binary: the error may be exponentially small in the length of the input. -/
+/-- **The semidefinite program over the elliptope is approximated in polynomial time.** For a
+symmetric integer matrix `B` and `k ≥ 1`, a rational matrix of the elliptope that maximizes
+`tr (B X)` up to `1 / k` is computed in time polynomial in the length of the rows of `B`, in signed
+binary, and in the length of `k`, in binary, so the error may be exponentially small in the length
+of the input. The output is the list of the rows of an integer matrix and a denominator. The
+symmetry of `B` is no restriction: the general case is that of `B + Bᵀ` (`approx_add_transpose`). -/
 theorem exists_polyTime_approx_binary : ∃ f : List (List ℤ) × ℕ → List (List ℤ) × ℕ,
     ComputableInPolyTime f (encProd (encList (encList encIntBin)) encNat)
       (encProd (encList (encList encIntBin)) encNat) ∧

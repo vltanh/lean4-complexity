@@ -8,20 +8,24 @@ public import Mathlib.Analysis.Real.Sqrt
 # The central path of the dual of the elliptope program
 
 The dual of maximizing `tr (B X)` over the elliptope is to minimize `∑ i, z i` over the diagonals
-`z` for which the slack `S = diag(z) - B` is positive semidefinite. The logarithmic barrier method
-follows the minimizers of `t ∑ i, z i - log det S`, for a parameter `t` that grows. At the minimizer
-the matrix `W = S⁻¹` has all its diagonal entries equal to `t`, so `W / t` belongs to the elliptope,
-and its duality gap is `n / t`.
+`z` for which the slack `S = diag(z) - B` is positive semidefinite. A logarithmic barrier method
+follows the minimizers of `t ∑ i, z i - log det S`, for a parameter `t` that grows.
 
-The gradient of the barrier function is `t - W i i`, its Hessian `W i j ^ 2`, the matrix of the
-form `sqForm W`. The Newton decrement is the norm of the gradient that is dual to the Hessian;
-`Centered S t lam` says that it is at most `lam`. Following the path with one Newton step for each
-increase of `t` is the short-step method of Y. Nesterov and A. Nemirovskii (*Interior-point
-polynomial algorithms in convex programming*, SIAM 1994); the matrix `W i j ^ 2` and the prediction
-`W - W diag(d) W` of the primal solution are those of the dual scaling of S. J. Benson, Y. Ye and
-X. Zhang (*Solving large-scale sparse semidefinite programs for combinatorial optimization*, SIAM J.
-Optim. 10 (2000)). The estimates are proved directly for this program: in the basis where `S` is the
-identity and the step is diagonal, they are inequalities between sums of real numbers.
+The facts of this paragraph are background, which no lemma of the package states. The gradient of
+the barrier function is `t - W i i`, for `W = S⁻¹`, and its Hessian is `W i j ^ 2`, the matrix of
+the form `sqForm W`. At the minimizer the diagonal entries of `W` are `t`, so `W / t` belongs to the
+elliptope, and its duality gap is `n / t`. The Newton decrement is the norm of the gradient that is
+dual to the Hessian. The definition `Centered S t lam` says that it is at most `lam`, as an
+inequality for `W`, without derivatives.
+
+Following the path with one Newton step for each increase of `t` is the method of Y. Nesterov and A.
+Nemirovskii (*Interior-point polynomial algorithms in convex programming*, SIAM 1994, Section 3.2).
+The matrix `W i j ^ 2` and the prediction `W - W diag(d) W` of the primal solution are those of the
+dual scaling of S. J. Benson, Y. Ye and X. Zhang (*Solving large-scale sparse semidefinite programs
+for combinatorial optimization*, SIAM J. Optim. 10 (2000) 443–461), as S. J. Benson and Y. Ye
+describe it (*DSDP5: software for semidefinite programming*, 2005); their steps are controlled by a
+potential function. The estimates are proved directly for this program: in the basis where `S` is
+the identity and the step is diagonal, they are inequalities between sums of real numbers.
 
 ## Main definitions
 
@@ -418,7 +422,8 @@ theorem Centered.trace_primal (h : Centered S t lam) (hlam : 0 ≤ lam) (hlam1 :
         rw [sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul]
         ring
 
-/-- The trace of a product of positive semidefinite matrices is nonnegative. -/
+/-- The trace of the product of a positive definite and a positive semidefinite matrix is
+nonnegative. -/
 theorem trace_mul_nonneg {A Y : Matrix (Fin n) (Fin n) ℝ} (hA : A.PosDef) (hY : Y.PosSemidef) :
     0 ≤ trace (A * Y) := by
   obtain ⟨L, hL⟩ := exists_basis hA.inv

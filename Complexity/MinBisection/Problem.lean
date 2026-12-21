@@ -15,7 +15,8 @@ An instance is a graph (`Cslib.Complexity.Graph`), read as the simple graph on i
 vertices, and a bound `K` in binary. It belongs to the problem when some set of exactly half of the
 vertices has at most `K` edges to its complement. The edges between a set `S` and its complement are
 counted by Mathlib's `SimpleGraph.interedges S Sᶜ`: an edge `{u, v}` with `u ∈ S` and `v ∉ S` is
-counted once, as the pair `(u, v)`. A graph with an odd number of vertices has no bisection.
+counted once, as the pair `(u, v)`. A graph with an odd number of vertices has no bisection, and the
+graph without vertices has the empty one. The bound may be zero.
 
 This is Minimum Cut into Equal-Sized Subsets (M. R. Garey, D. S. Johnson, L. Stockmeyer, *Some
 simplified NP-complete graph problems*, Theor. Comput. Sci. 1 (1976) 237–267) without its two
@@ -37,7 +38,8 @@ of at most half of the vertices, again without the distinguished vertices.
 * `MinBisection.ofSimpleGraph_mem_iff`: the instance of `G : SimpleGraph (Fin n)` belongs to the
   problem exactly when some `S : Finset (Fin n)` with `2 * #S = n` has at most `K` edges to its
   complement.
-* `MinBisection.mem_NP`: the problem belongs to `NP`. A certificate lists one side.
+* `MinBisection.mem_NP`: the problem belongs to `NP`. A certificate marks one side, by a bit for
+  each position of the list of vertices.
 -/
 
 @[expose] public section
@@ -218,8 +220,8 @@ def crossingPairs (G : Graph) (S : List ℕ) : List (ℕ × ℕ) :=
   (G.distinctVertices.flatMap fun u => G.distinctVertices.map fun v => (u, v)).filter
     fun p => G.adjBool p.1 p.2 && (decide (p.1 ∈ S) && !decide (p.2 ∈ S))
 
-/-- The check of a certificate, one side of a bisection given as a list: it has half of the
-vertices, and at most `x.bound` crossing pairs. -/
+/-- The check of the list of vertices that a certificate marks: it has half of the vertices, and at
+most `x.bound` crossing pairs. -/
 def check (x : MinBisectionInstance × List ℕ) : Bool :=
   decide (2 * x.2.length = x.1.graph.distinctVertices.length) &&
     decide ((crossingPairs x.1.graph x.2).length ≤ x.1.bound)
@@ -246,7 +248,8 @@ theorem length_crossingPairs (G : Graph) (l : List ℕ) :
   · rintro ⟨hu, hv, hadj, h1, h2⟩
     exact ⟨⟨p.1, hu, p.2, hv, rfl⟩, hadj, h1, h2⟩
 
-/-- **Minimum Bisection is in NP**: a certificate selects one side of a bisection among the declared
+/-- **Minimum Bisection is in NP** (`gjs-np`, which Garey, Johnson and Stockmeyer leave to the
+reader): a certificate marks one side of a bisection, by a bit for each position of the list of
 vertices. -/
 theorem mem_NP : MinBisection ∈ NP encMinBisection := by
   have hset : MinBisection = {x | ∃ S : Finset ℕ, (∀ v ∈ S, v ∈ x.graph.vertices) ∧

@@ -1,0 +1,14 @@
+{
+  "challenge_module": "ElliptopeSDP.Challenge",
+  "solution_module": "ElliptopeSDP.Solution",
+  "theorem_names": [
+    "ElliptopeSDPChallenge.exists_polyTime_approx",
+    "ElliptopeSDPChallenge.vecMulVec_mem_elliptope",
+    "ElliptopeSDPChallenge.value_vecMulVec",
+    "ElliptopeSDPChallenge.mem_elliptope_two_iff",
+    "ElliptopeSDPChallenge.isGreatest_value_triangle"
+  ],
+  "definition_names": [],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
+  "enable_nanoda": true
+}

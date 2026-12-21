@@ -16,8 +16,10 @@ vertices of `G'` by some of the `uᵢ`. So `G` has a cut of at least `W ≤ n²`
 has a bisection of at most `n² - W` edges.
 
 The problem of the source, Minimum Cut into Equal-Sized Subsets, has moreover two distinguished
-vertices that the two sides must separate, `u₁` and `uₙ` for `G'`. Minimum Bisection has none, and
-the two directions of the source's proof are those of `MinBisection.exists_cut_iff`.
+vertices that the two sides must separate, `u₁` and `uₙ` for `G'`. For `W ≥ 1`, both sides of a cut
+of `W` edges are nonempty, so the `uᵢ` can be shared out in this way
+(`MinBisection.exists_cut_iff_separating`). Minimum Bisection has no distinguished vertices, and the
+same argument proves `MinBisection.exists_cut_iff`, also for `W = 0`.
 
 ## Main definitions
 
@@ -29,6 +31,8 @@ the two directions of the source's proof are those of `MinBisection.exists_cut_i
   complement, with those of `G`, are as many as the pairs.
 * `MinBisection.exists_cut_iff`: `G` has a cut of at least `W` edges exactly when `G'` has a
   bisection of at most `n² - W` edges.
+* `MinBisection.exists_cut_iff_separating`: the same for the bisections that separate two given
+  further vertices, as in the source.
 -/
 
 @[expose] public section
@@ -103,9 +107,10 @@ theorem exists_toLeft_eq (hU : Fintype.card U = Fintype.card V) (S : Finset V) :
     (by rw [card_univ, hU]; omega)
   exact ⟨S.disjSum T, toLeft_disjSum, by rw [card_disjSum, hT]; have := card_le_univ S; omega⟩
 
-/-- **Theorem 1.3** (Garey, Johnson, Stockmeyer 1976), without distinguished vertices: a graph `G`
-on `n` vertices has a cut of at least `W ≤ n²` edges exactly when `G'` has a bisection of at most
-`n² - W` edges. -/
+/-- **The equivalence for bisections without distinguished vertices** (`gjs-cut`), by the argument
+of Garey, Johnson and Stockmeyer (1976, Theorem 1.3), whose problem has two distinguished vertices:
+a graph `G` on `n` vertices has a cut of at least `W ≤ n²` edges exactly when `G'` has a bisection
+of at most `n² - W` edges. -/
 theorem exists_cut_iff (hU : Fintype.card U = Fintype.card V) {W : ℕ}
     (hW : W ≤ Fintype.card V * Fintype.card V) :
     (∃ S : Finset V, W ≤ #(G.interedges S Sᶜ)) ↔
@@ -122,6 +127,35 @@ theorem exists_cut_iff (hU : Fintype.card U = Fintype.card V) {W : ℕ}
   · rintro ⟨S, hS, hcut⟩
     rw [Fintype.card_sum, hU] at hS
     exact ⟨S.toLeft, by have := key S (by omega); omega⟩
+
+/-- **The equivalence of Theorem 1.3** (`gjs-cut`, Garey, Johnson, Stockmeyer 1976), with the
+distinguished vertices of the source: for `1 ≤ W ≤ n²`, a graph `G` on `n` vertices has a cut of at
+least `W` edges exactly when `G'` has a bisection of at most `n² - W` edges that separates two given
+further vertices `a` and `b`. -/
+theorem exists_cut_iff_separating (hU : Fintype.card U = Fintype.card V) {W : ℕ} (hW0 : 0 < W)
+    (hW : W ≤ Fintype.card V * Fintype.card V) {a b : U} (hab : a ≠ b) :
+    (∃ S : Finset V, W ≤ #(G.interedges S Sᶜ)) ↔
+      ∃ S : Finset (V ⊕ U), .inr a ∈ S ∧ .inr b ∉ S ∧ 2 * #S = Fintype.card (V ⊕ U) ∧
+        #((paddedCompl G U).interedges S Sᶜ) ≤ Fintype.card V * Fintype.card V - W := by
+  constructor
+  · rintro ⟨S, hS⟩
+    -- both sides of the cut are nonempty, so `a` and `b` can be put on different sides
+    have h0 : 0 < #S * #Sᶜ := (hW0.trans_le hS).trans_le (G.card_interedges_le_mul S Sᶜ)
+    have h1 : 0 < #S := Nat.pos_of_mul_pos_right h0
+    have h2 : 0 < #Sᶜ := Nat.pos_of_mul_pos_left h0
+    have h3 := card_add_card_compl S
+    obtain ⟨T, haT, hTb, hT⟩ := exists_subsuperset_card_eq (s := {a}) (t := univ.erase b)
+      (n := Fintype.card V - #S) (by simpa using hab) (by simp; omega)
+      (by rw [card_erase_of_mem (mem_univ b), card_univ, hU]; omega)
+    refine ⟨S.disjSum T, by simpa using haT (mem_singleton_self a), fun h => ?_, ?_, ?_⟩
+    · exact (mem_erase.1 (hTb (inr_mem_disjSum.1 h))).1 rfl
+    · rw [card_disjSum, hT, Fintype.card_sum, hU]; omega
+    · have h := card_interedges_paddedCompl_add (G := G) (S.disjSum T)
+      rw [toLeft_disjSum, card_compl (S.disjSum T), card_disjSum, hT, Fintype.card_sum, hU,
+        show #S + (Fintype.card V - #S) = Fintype.card V by omega, Nat.add_sub_cancel] at h
+      omega
+  · rintro ⟨S, -, -, h⟩
+    exact (exists_cut_iff hU hW).2 ⟨S, h⟩
 
 /-- A cut of a graph on `n` vertices has at most `n²` edges. -/
 theorem card_interedges_compl_le (S : Finset V) :

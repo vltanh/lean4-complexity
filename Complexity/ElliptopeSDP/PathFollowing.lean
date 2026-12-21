@@ -12,7 +12,7 @@ The points of the path stay near the central path: the Newton decrement of the s
 `1 / 4` for the current parameter. Increasing the parameter by a factor `1 + 1 / (8 n)` makes it at
 most `13 / 32`, the Newton step squares it, and the rounding of the step adds at most `1 / 16`, up
 to a factor `17 / 16`. The parameter reaches `t = 2 n k`, where the duality gap of the primal
-prediction is `1 / k`.
+prediction is at most `1 / k`.
 
 ## Main results
 
@@ -412,7 +412,8 @@ theorem centered_step (hn : size x = n) (hn0 : 0 < n) (hk : 0 < x.2) {s : ℕ ×
     linarith
   linarith
 
-/-- The parameter after `j` rounds, unless it has reached the last one. -/
+/-- A round multiplies a lower bound `r` of the parameter by `1 + 1 / (16 n)`, until the last
+parameter is reached. -/
 theorem le_param_step (hn : size x = n) (hn0 : 0 < n) {m : ℕ} (hm : 8 * n ≤ m) {r : ℝ}
     (h : min (goal x : ℝ) r ≤ m) :
     min (goal x : ℝ) (r * (1 + (16 * n : ℝ)⁻¹)) ≤ nextParam x m := by

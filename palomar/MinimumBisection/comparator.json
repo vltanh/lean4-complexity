@@ -1,0 +1,15 @@
+{
+  "challenge_module": "MinimumBisection.Challenge",
+  "solution_module": "MinimumBisection.Solution",
+  "theorem_names": [
+    "MinimumBisectionChallenge.minimumBisection_npComplete",
+    "MinimumBisectionChallenge.mem_minimumBisection_iff",
+    "MinimumBisectionChallenge.mem_minimumBisection_cycle",
+    "MinimumBisectionChallenge.not_mem_minimumBisection_cycle",
+    "MinimumBisectionChallenge.not_mem_minimumBisection_star",
+    "MinimumBisectionChallenge.not_mem_minimumBisection_odd"
+  ],
+  "definition_names": [],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
+  "enable_nanoda": true
+}
