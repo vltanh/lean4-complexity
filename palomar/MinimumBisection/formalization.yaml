@@ -47,6 +47,9 @@ related_formalizations:
   - id: "https://github.com/Larim133612/pnp-lean"
     relationship: "independent"
     note: "Earlier: Pnp.Karp.MinCutB.mb_np_complete (pull request 72, merged on 28 November 2026) proves in Lean the NP-completeness of Minimum Cut into Bounded Sets (Garey and Johnson, ND17) with unit weights, two distinguished vertices, a bound on the size of the sides and bounds in unary, by a reduction from Max Cut. Here the problem has no distinguished vertices, the sides have equal size and the bound is in binary. That code was not used."
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "independent"
+    note: "PaperLib.Complexity.MinBisection_npComplete proves in Lean the NP-completeness of Minimum Bisection for simple graphs; the library also has it for cubic graphs. The statement was read, not built. That code was not used."
 
 status:
   scope: >-

@@ -297,8 +297,11 @@ that Minimum Cut into Bounded Sets with unit weights is NP-complete (`Pnp.Karp.M
 from Max Cut. Its problem has two distinguished vertices, a bound on the size of the sides, and bounds in
 unary. Minimum Bisection here has no distinguished vertices, sides of equal size, and a bound in binary.
 P. Senellart and A. Gnatenko ([arXiv:2609.18261](https://arxiv.org/abs/2609.18261)) prove completeness
-results in Lean by first-order reductions, Max Cut among them. No other formalization of the
-NP-completeness of graph bisection was found.
+results in Lean by first-order reductions, Max Cut among them. The library of Google DeepMind's
+[Formal Papers](https://github.com/google-deepmind/formal-papers) (first committed in December 2026)
+proves the NP-completeness of Minimum Bisection for simple graphs
+([`PaperLib.Complexity.MinBisection_npComplete`](https://github.com/google-deepmind/formal-papers/blob/main/PaperLib/Computability/Complexity/SimpleMinBisection.lean))
+and for cubic graphs.
 
 Semidefinite programming, interior point methods and the ellipsoid method (searched 2026-12-21):
 
@@ -321,8 +324,11 @@ Semidefinite programming, interior point methods and the ellipsoid method (searc
   of the rounding of Goemans and Williamson, for which it states that the solution of the program in
   polynomial time is not formalized there.
 
-No formalization of a semidefinite programming algorithm with a polynomial running time on a machine model
-was found.
+- [sos-lean](https://github.com/raresbuhai/sos-lean) (November 2026) proves in Lean that a multitape Turing
+  machine solves the sum-of-squares relaxations of a fixed degree to any precision, in time polynomial in
+  the lengths of the problem and of the precision (`SoS.Solver.exists_solver`). The program over the
+  elliptope is such a relaxation, of degree `2`. The solution returned there satisfies the constraints up
+  to the precision; the one returned here satisfies them exactly.
 
 ## Credits
 
