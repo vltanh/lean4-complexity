@@ -46,7 +46,7 @@ sources:
 
 related_formalizations:
   - id: "https://github.com/cslib-community/cslib-frontier"
-    relationship: "dependency"
+    relationship: "builds-on"
     note: "Polynomial-time computation on multi-tape Turing machines, NP, polynomial-time reductions, and the NP-completeness of 3-SAT with three distinct variables per clause, on which the NP-hardness of Cyclic Ordering rests."
 
 status:

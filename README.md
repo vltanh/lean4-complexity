@@ -323,7 +323,6 @@ Semidefinite programming, interior point methods and the ellipsoid method (searc
 - The CSLib frontier library has the central-cut ellipsoid method over exact real numbers, and the analysis
   of the rounding of Goemans and Williamson, for which it states that the solution of the program in
   polynomial time is not formalized there.
-
 - [sos-lean](https://github.com/raresbuhai/sos-lean) (November 2026) proves in Lean that a multitape Turing
   machine solves the sum-of-squares relaxations of a fixed degree to any precision, in time polynomial in
   the lengths of the problem and of the precision (`SoS.Solver.exists_solver`). The program over the
