@@ -482,7 +482,8 @@ theorem iterate_step_spec (hn : size x = n) (hB : (matB n x).IsHermitian) (hn0 :
 
 /-- **The end of the path**: the parameter is `2 n k`, and the point is near the central path. -/
 theorem run_spec (hn : size x = n) (hB : (matB n x).IsHermitian) (hn0 : 0 < n) (hk : 0 < x.2) :
-    (run x).1 = goal x ∧ Centered (slack n x (run x).2) (2 * n * x.2) (1 / 4) := by
+    (run x).1 = goal x ∧ ((run x).1 : ℝ) / den x = 2 * n * x.2 ∧
+      Centered (slack n x (run x).2) (2 * n * x.2) (1 / 4) := by
   obtain ⟨-, h2, h3, h4⟩ := iterate_step_spec hn hB hn0 hk (rounds x)
   have hn' : (1 : ℝ) ≤ n := by exact_mod_cast hn0
   have hQ' : (0 : ℝ) < den x := by exact_mod_cast den_pos hn hn0 hk
@@ -507,13 +508,11 @@ theorem run_spec (hn : size x = n) (hB : (matB n x).IsHermitian) (hn0 : 0 < n) (
     rw [hgoal]
     exact mul_le_mul_of_nonneg_left hgrow (by linarith)
   have h6 : (run x).1 = goal x := le_antisymm h2 (by exact_mod_cast h5)
-  refine ⟨h6, ?_⟩
   have h7 : ((run x).1 : ℝ) / den x = 2 * n * x.2 := by
     rw [h6, goal, hn]
     push_cast
     field_simp
-  rw [← h7]
-  exact h3
+  exact ⟨h6, h7, h7 ▸ h3⟩
 
 end Path
 

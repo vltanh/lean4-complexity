@@ -101,8 +101,8 @@ theorem MinBisection_npComplete :
   graph has a bisection of at most `n² - W` edges ([`MinBisection.exists_cut_iff`](Complexity/MinBisection/Reduction.lean#L114)).
 - [`Complexity/MinBisection/NPComplete.lean`](Complexity/MinBisection/NPComplete.lean): the reduction on
   encoded instances ([`MinBisection.ofMaxCut`](Complexity/MinBisection/NPComplete.lean#L123)), correct ([`MinBisection.ofMaxCut_mem_iff`](Complexity/MinBisection/NPComplete.lean#L136)) and computed in
-  polynomial time ([`MinBisection.computableInPolyTime_ofMaxCut`](Complexity/MinBisection/NPComplete.lean#L183)). Its outputs are the instances of simple
-  graphs on `Fin (2 * m)`, so the problem is NP-hard on these graphs ([`MinBisection_npHard_simpleGraph`](Complexity/MinBisection/NPComplete.lean#L232)).
+  polynomial time ([`MinBisection.computableInPolyTime_ofMaxCut`](Complexity/MinBisection/NPComplete.lean#L182)). Its outputs are the instances of simple
+  graphs on `Fin (2 * m)`, so the problem is NP-hard on these graphs ([`MinBisection_npHard_simpleGraph`](Complexity/MinBisection/NPComplete.lean#L231)).
 
 ### What differs from the source
 
@@ -141,11 +141,11 @@ theorem ElliptopeSDP.exists_polyTime_approx_binary : ∃ f : List (List ℤ) × 
 
 The output is the list of the rows of an integer matrix with a common denominator, read as a rational
 matrix by [`ElliptopeSDP.ratMat`](Complexity/ElliptopeSDP/Defs.lean#L41). Since `k` is in binary, the error may be exponentially small in the
-length of the input; the version polynomial in `k` itself is [`ElliptopeSDP.exists_polyTime_approx`](Complexity/ElliptopeSDP/Approximation.lean#L212). The
+length of the input; the version polynomial in `k` itself is [`ElliptopeSDP.exists_polyTime_approx`](Complexity/ElliptopeSDP/Approximation.lean#L210). The
 symmetry of `B` is no restriction: the output for `B + Bᵀ` is optimal up to `1 / k` for `B`
-([`ElliptopeSDP.approx_add_transpose`](Complexity/ElliptopeSDP/Approximation.lean#L180)).
+([`ElliptopeSDP.approx_add_transpose`](Complexity/ElliptopeSDP/Approximation.lean#L168)).
 
-The algorithm ([`ElliptopeSDP.approx`](Complexity/ElliptopeSDP/Algorithm.lean#L151)) works on the dual program, which minimizes `∑ i, z i` over the `z`
+The algorithm ([`ElliptopeSDP.approx`](Complexity/ElliptopeSDP/Algorithm.lean#L154)) works on the dual program, which minimizes `∑ i, z i` over the `z`
 for which the slack `S = diag(z) - B` is positive semidefinite. It follows the minimizers of
 `t ∑ i, z i - log det S` while the parameter `t` grows.
 
@@ -160,17 +160,17 @@ for which the slack `S = diag(z) - B` is positive semidefinite. It follows the m
 - [`Complexity/ElliptopeSDP/LogBarrier.lean`](Complexity/ElliptopeSDP/LogBarrier.lean): the estimates for
   one step, for a slack at which the Newton decrement is at most `lam` ([`ElliptopeSDP.Centered`](Complexity/ElliptopeSDP/LogBarrier.lean#L56)): the
   effect of a new parameter ([`ElliptopeSDP.Centered.retarget`](Complexity/ElliptopeSDP/LogBarrier.lean#L96)), of the Newton step, which squares the
-  decrement ([`ElliptopeSDP.Centered.newton`](Complexity/ElliptopeSDP/LogBarrier.lean#L184)), and of the rounding ([`ElliptopeSDP.Centered.perturb`](Complexity/ElliptopeSDP/LogBarrier.lean#L248)). The
-  predicted solution belongs to the elliptope ([`ElliptopeSDP.Centered.primal_mem_elliptope`](Complexity/ElliptopeSDP/LogBarrier.lean#L385)), with a
-  value within `2 n / t` of the maximum ([`ElliptopeSDP.Centered.trace_le`](Complexity/ElliptopeSDP/LogBarrier.lean#L438)).
+  decrement ([`ElliptopeSDP.Centered.newton`](Complexity/ElliptopeSDP/LogBarrier.lean#L192)), and of the rounding ([`ElliptopeSDP.Centered.perturb`](Complexity/ElliptopeSDP/LogBarrier.lean#L246)). The
+  predicted solution belongs to the elliptope ([`ElliptopeSDP.Centered.primal_mem_elliptope`](Complexity/ElliptopeSDP/LogBarrier.lean#L357)), with a
+  value within `2 n / t` of the maximum ([`ElliptopeSDP.Centered.trace_le`](Complexity/ElliptopeSDP/LogBarrier.lean#L410)).
 - [`Complexity/ElliptopeSDP/PathFollowing.lean`](Complexity/ElliptopeSDP/PathFollowing.lean): every round
   keeps the decrement at most `1 / 4` ([`ElliptopeSDP.centered_step`](Complexity/ElliptopeSDP/PathFollowing.lean#L379)), and the number of rounds suffices to
   reach the last parameter ([`ElliptopeSDP.run_spec`](Complexity/ElliptopeSDP/PathFollowing.lean#L484)).
 - [`Complexity/ElliptopeSDP/PolyTime.lean`](Complexity/ElliptopeSDP/PolyTime.lean): the running time
-  ([`ElliptopeSDP.computableInPolyTime_approx`](Complexity/ElliptopeSDP/PolyTime.lean#L512)), from bounds on the lengths of all numbers that occur.
+  ([`ElliptopeSDP.computableInPolyTime_approx`](Complexity/ElliptopeSDP/PolyTime.lean#L501)), from bounds on the lengths of all numbers that occur.
 - [`Complexity/ElliptopeSDP/Approximation.lean`](Complexity/ElliptopeSDP/Approximation.lean): the output
-  belongs to the elliptope ([`ElliptopeSDP.approx_mem_elliptope`](Complexity/ElliptopeSDP/Approximation.lean#L147)) and is optimal up to `1 / k`
-  ([`ElliptopeSDP.trace_le_approx`](Complexity/ElliptopeSDP/Approximation.lean#L159)).
+  belongs to the elliptope ([`ElliptopeSDP.approx_mem_elliptope`](Complexity/ElliptopeSDP/Approximation.lean#L135)) and is optimal up to `1 / k`
+  ([`ElliptopeSDP.trace_le_approx`](Complexity/ElliptopeSDP/Approximation.lean#L147)).
 
 ### Sources, and what differs from them
 

@@ -76,8 +76,11 @@ abbrev Input : Type := List (List ℤ) × ℕ
 /-- The size `n` of the matrix. -/
 def size (x : Input) : ℕ := x.1.length
 
-/-- The sum `b` of the absolute values of the entries. -/
-def absSum (x : Input) : ℕ := (x.1.map fun r => (r.map Int.natAbs).sum).sum
+/-- The sum of the absolute values of the entries. -/
+def natAbsSum (A : List (List ℤ)) : ℕ := (A.map fun r => (r.map Int.natAbs).sum).sum
+
+/-- The sum `b` of the absolute values of the entries of the matrix. -/
+def absSum (x : Input) : ℕ := natAbsSum x.1
 
 /-- The number `q = 8 n k + 4 b`: the path starts at the point `z = q` and the parameter `1 / q`. -/
 def scale (x : Input) : ℕ := 8 * size x * x.2 + 4 * absSum x
@@ -162,11 +165,7 @@ theorem ent_tab {n i j : ℕ} (hi : i < n) (hj : j < n) (f : ℕ → ℕ → ℤ
   rw [ent, tab, getD_map_range hi, getD_map_range hj]
 
 theorem sumTo_eq (n : ℕ) (f : ℕ → ℤ) : sumTo n f = ∑ i : Fin n, f i := by
-  rw [Fin.sum_univ_eq_sum_range f n, sumTo]
-  induction n with
-  | zero => rfl
-  | succ n ih =>
-    rw [List.range_succ, List.map_append, List.sum_append, ih, Finset.sum_range_succ]
-    simp
+  rw [Fin.sum_univ_eq_sum_range f n]
+  rfl
 
 end ElliptopeSDP

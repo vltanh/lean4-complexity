@@ -78,8 +78,8 @@ omit [DecidableEq ι] in
 /-- `|∑ i, u i * v i| ≤ √(∑ i, u i ^ 2) * √(∑ i, v i ^ 2)`. -/
 theorem abs_sum_mul_le (u v : ι → ℝ) :
     |∑ i, u i * v i| ≤ √(∑ i, u i ^ 2) * √(∑ i, v i ^ 2) := by
-  rw [← Real.sqrt_mul (sum_nonneg fun _ _ => sq_nonneg _), ← Real.sqrt_sq_eq_abs]
-  exact Real.sqrt_le_sqrt (sum_mul_sq_le_sq_mul_sq _ _ _)
+  rw [← Real.sqrt_mul (sum_nonneg fun _ _ => sq_nonneg _)]
+  exact Real.abs_le_sqrt (sum_mul_sq_le_sq_mul_sq _ _ _)
 
 /-- The trace of `diag(z) W` in terms of the norm of `z`. -/
 theorem abs_sum_mul_inv_le {S : Matrix ι ι ℝ} (hS : S.PosDef) (z : ι → ℝ) :
@@ -132,10 +132,8 @@ theorem Centered.mono {S : Matrix ι ι ℝ} {t lam lam' : ℝ} (h : Centered S 
 
 omit [DecidableEq ι] in
 /-- Each summand of a sum of squares with a small root is small. -/
-theorem abs_le_sqrt_sum (a : ι → ℝ) (k : ι) : |a k| ≤ √(∑ i, a i ^ 2) := by
-  rw [← Real.sqrt_sq_eq_abs]
-  exact Real.sqrt_le_sqrt (single_le_sum (f := fun i => a i ^ 2) (fun _ _ => sq_nonneg _)
-    (mem_univ k))
+theorem abs_le_sqrt_sum (a : ι → ℝ) (k : ι) : |a k| ≤ √(∑ i, a i ^ 2) :=
+  Real.abs_le_sqrt (single_le_sum (f := fun i => a i ^ 2) (fun _ _ => sq_nonneg _) (mem_univ k))
 
 omit [DecidableEq ι] in
 /-- `√(∑ i, a i ^ 4) ≤ ∑ i, a i ^ 2`. -/
@@ -179,6 +177,16 @@ theorem Centered.step_le {S : Matrix ι ι ℝ} {t lam : ℝ} {d : ι → ℝ} (
   by_contra hcon
   nlinarith
 
+/-- The equations of the Newton step `d`, for the diagonal of `W diag(d) W`. -/
+theorem inv_mul_diagonal_mul_inv_apply_self {S : Matrix ι ι ℝ} {t : ℝ} {d : ι → ℝ} (hS : S.PosDef)
+    (hd : ∀ i, ∑ j, S⁻¹ i j ^ 2 * d j = S⁻¹ i i - t) (i : ι) :
+    (S⁻¹ * diagonal d * S⁻¹) i i = S⁻¹ i i - t := by
+  rw [Matrix.mul_apply, ← hd i]
+  refine sum_congr rfl fun j _ => ?_
+  have hsymm : S⁻¹ j i = S⁻¹ i j := by simpa using hS.inv.isHermitian.apply i j
+  rw [mul_diagonal, hsymm]
+  ring
+
 /-- **A Newton step squares the Newton decrement.** For the step `d` with
 `∑ j, W i j ^ 2 * d j = W i i - t`. -/
 theorem Centered.newton {S : Matrix ι ι ℝ} {t lam : ℝ} {d : ι → ℝ} (h : Centered S t lam)
@@ -200,20 +208,10 @@ theorem Centered.newton {S : Matrix ι ι ℝ} {t lam : ℝ} {d : ι → ℝ} (h
       rw [inv_add_eq hL ha hpos, sum_mul_conj]
     have e2 : ∑ i, z i * S⁻¹ i i = ∑ k, M k k := sum_mul_inv hL z
     have e3 : ∑ i, z i * (S⁻¹ i i - t) = ∑ k, a k * M k k := by
-      have hS := inv_eq hL
-      calc ∑ i, z i * (S⁻¹ i i - t) = ∑ i, z i * (L * diagonal a * Lᵀ) i i := by
-            refine sum_congr rfl fun i _ => ?_
-            have : L * diagonal a * Lᵀ = S⁻¹ * diagonal d * S⁻¹ := by
-              rw [← ha, hS]; simp only [Matrix.mul_assoc]
-            rw [← hd i, this, Matrix.mul_apply]
-            congr 1
-            refine sum_congr rfl fun j _ => ?_
-            have hsymm : S⁻¹ j i = S⁻¹ i j := by
-              have := h.posDef.inv.isHermitian.apply i j
-              simpa using this
-            rw [mul_diagonal, hsymm]
-            ring
-        _ = _ := sum_mul_conj L a z
+      have hW : L * diagonal a * Lᵀ = S⁻¹ * diagonal d * S⁻¹ := by
+        rw [← ha, inv_eq hL]; simp only [Matrix.mul_assoc]
+      simp only [← inv_mul_diagonal_mul_inv_apply_self h.posDef hd, ← hW]
+      exact sum_mul_conj L a z
     have e4 : ∑ i, z i * ((S + diagonal d)⁻¹ i i - t) =
         ∑ i, z i * (S + diagonal d)⁻¹ i i - ∑ i, z i * S⁻¹ i i + ∑ i, z i * (S⁻¹ i i - t) := by
       rw [← sum_sub_distrib, ← sum_add_distrib]
@@ -319,34 +317,14 @@ theorem Centered.abs_diag_sub_le {S : Matrix ι ι ℝ} {t lam : ℝ} (h : Cente
   have hnn : 0 ≤ S⁻¹ i i := h.posDef.inv.posSemidef.diag_nonneg
   rwa [h1, h2, Real.sqrt_sq hnn] at hb
 
+omit [Fintype ι] [DecidableEq ι] in
 /-- The entries of a positive semidefinite matrix are bounded by its diagonal. -/
 theorem sq_le_diag_mul_diag {W : Matrix ι ι ℝ} (hW : W.PosSemidef) (i j : ι) :
     W i j ^ 2 ≤ W i i * W j j := by
-  by_cases hij : i = j
-  · subst hij; exact (sq _).le
   have hsymm : W j i = W i j := by simpa using hW.isHermitian.apply i j
-  have key : ∀ x y : ℝ, 0 ≤ x ^ 2 * W i i + 2 * x * y * W i j + y ^ 2 * W j j := fun x y => by
-    have h := hW.dotProduct_mulVec_nonneg (Pi.single i x + Pi.single j y)
-    rw [star_trivial, mulVec_add, dotProduct_add, add_dotProduct, add_dotProduct] at h
-    simp only [mulVec_single, single_dotProduct, Pi.smul_apply, col_apply,
-      MulOpposite.smul_eq_mul_unop, MulOpposite.unop_op] at h
-    rw [hsymm] at h
-    nlinarith
-  have hi : 0 ≤ W i i := hW.diag_nonneg
-  have hj : 0 ≤ W j j := hW.diag_nonneg
-  have h1 := key (W j j) (-(W i j))
-  have h2 := key (-(W i j)) (W i i)
-  have h3 := key 1 1
-  have h4 := key 1 (-1)
-  rcases eq_or_lt_of_le hj with h0 | h0
-  · rcases eq_or_lt_of_le hi with h0' | h0'
-    · have h5 : W i j = 0 := by
-        rw [← h0, ← h0'] at h3 h4
-        linarith
-      rw [h5, ← h0, ← h0']
-      norm_num
-    · nlinarith
-  · nlinarith
+  have h := (hW.submatrix ![i, j]).det_nonneg
+  simp only [det_fin_two, submatrix_apply, cons_val_zero, cons_val_one, hsymm] at h
+  linarith [sq (W i j)]
 
 /-! ### The primal prediction -/
 
@@ -361,14 +339,8 @@ noncomputable def primal (S : Matrix (Fin n) (Fin n) ℝ) (t : ℝ) (d : Fin n �
 
 theorem primal_apply_self (hS : S.PosDef) (ht : t ≠ 0)
     (hd : ∀ i, ∑ j, S⁻¹ i j ^ 2 * d j = S⁻¹ i i - t) (i : Fin n) : primal S t d i i = 1 := by
-  have h : (S⁻¹ * diagonal d * S⁻¹) i i = S⁻¹ i i - t := by
-    rw [Matrix.mul_apply, ← hd i]
-    refine sum_congr rfl fun j _ => ?_
-    have hsymm : S⁻¹ j i = S⁻¹ i j := by simpa using hS.inv.isHermitian.apply i j
-    rw [mul_diagonal, hsymm]
-    ring
-  rw [primal, Matrix.smul_apply, Matrix.sub_apply, h, sub_sub_cancel, smul_eq_mul,
-    inv_mul_cancel₀ ht]
+  rw [primal, Matrix.smul_apply, Matrix.sub_apply, inv_mul_diagonal_mul_inv_apply_self hS hd,
+    sub_sub_cancel, smul_eq_mul, inv_mul_cancel₀ ht]
 
 /-- The primal prediction is `L diag((1 - a) / t) Lᵀ` in the basis `L`. -/
 theorem primal_eq_conj {L : Matrix (Fin n) (Fin n) ℝ} {a : Fin n → ℝ} (hL : Lᵀ * S * L = 1)

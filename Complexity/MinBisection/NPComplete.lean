@@ -153,27 +153,26 @@ theorem ofMaxCut_mem_iff (x : SimpleMaxCutInstance) :
     rw [← hcard]
     exact hS.trans (card_interedges_compl_le S)
 
+/-- The number of vertices of `G'` is computed in unary in polynomial time. -/
+theorem computableInPolyTime_two_mul_length : ComputableInPolyTime
+    (fun G : Graph => 2 * G.distinctVertices.length) encGraph encUnary :=
+  .unary_mul' (.const 2) (by fun_prop)
+
 /-- The vertices of `G'` are listed in polynomial time. -/
 theorem computableInPolyTime_numberedVertices :
     ComputableInPolyTime (fun G : Graph => List.range (2 * G.distinctVertices.length)) encGraph
-      (encList encNat) := by
-  have hn : ComputableInPolyTime (fun G : Graph => 2 * G.distinctVertices.length) encGraph
-      encUnary := .unary_mul' (.const 2) (by fun_prop)
-  exact ComputableInPolyTime.range_binary.comp hn
+      (encList encNat) :=
+  ComputableInPolyTime.range_binary.comp computableInPolyTime_two_mul_length
 
 /-- The edges of `G'` are listed in polynomial time. -/
 theorem computableInPolyTime_edgeList_numberedCompl :
     ComputableInPolyTime (fun G : Graph => edgeList (numberedCompl G)) encGraph encEdgeList := by
-  have hn : ComputableInPolyTime (fun G : Graph => 2 * G.distinctVertices.length) encGraph
-      encUnary := .unary_mul' (.const 2) (by fun_prop)
   have hedges : ComputableInPolyTime (fun p : Graph × ℕ => (List.range p.2).flatMap fun i =>
       ((List.range p.2).filter fun j => decide (i < j) && numberedAdj p.1 i j).map fun j => (i, j))
       (encProd encGraph encUnary) encEdgeList := by
     unfold numberedAdj
     fun_prop
-  have hpair : ComputableInPolyTime (fun G : Graph => (G, 2 * G.distinctVertices.length)) encGraph
-    (encProd encGraph encUnary) := ComputableInPolyTime.id'.prod hn
-  have h := hedges.comp hpair
+  have h := hedges.comp (ComputableInPolyTime.id'.prod computableInPolyTime_two_mul_length)
   simp only [Function.comp_def] at h
   convert h using 2 with G
   exact edgeList_eq fun _ _ hij => (and_iff_right hij.ne).symm

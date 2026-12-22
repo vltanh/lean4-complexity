@@ -121,10 +121,7 @@ theorem computableInPolyTime_tdiv {a b : γ → ℤ} (ha : ComputableInPolyTime 
     obtain ⟨n, rfl⟩ := Int.eq_ofNat_of_zero_le (not_lt.1 hb)
     rw [hcast, Int.natAbs_natCast, Int.natAbs_natCast]
 
-/-- The sum of the absolute values of the entries of a matrix. -/
-theorem computableInPolyTime_natAbsSum :
-    ComputableInPolyTime (fun A : List (List ℤ) => (A.map fun r => (r.map Int.natAbs).sum).sum)
-      encMat encNat :=
+theorem computableInPolyTime_natAbsSum : ComputableInPolyTime natAbsSum encMat encNat :=
   binary_sum.comp (map (binary_sum.comp (map intBin_natAbs)))
 
 end Operations
@@ -133,22 +130,23 @@ end Operations
 
 section LeVerrier
 
-/-- The sum of the absolute values of the entries. -/
-def natAbsSum (A : List (List ℤ)) : ℕ := (A.map fun r => (r.map Int.natAbs).sum).sum
-
-theorem natAbs_ent_le (A : List (List ℤ)) (i j : ℕ) : (ent A i j).natAbs ≤ natAbsSum A := by
+/-- A bound on the entries inside a list of rows is one on all, as those outside are zero. -/
+theorem natAbs_ent_le_of_forall {A : List (List ℤ)} {b : ℕ} (h : ∀ r ∈ A, ∀ v ∈ r, v.natAbs ≤ b)
+    (i j : ℕ) : (ent A i j).natAbs ≤ b := by
   rw [ent]
   by_cases hi : i < A.length
   · rw [List.getD_eq_getElem _ _ hi]
     by_cases hj : j < A[i].length
     · rw [List.getD_eq_getElem _ _ hj]
-      exact (List.le_sum_of_mem (List.mem_map_of_mem (List.getElem_mem hj))).trans
-        (List.le_sum_of_mem (List.mem_map_of_mem
-          (f := fun r : List ℤ => (r.map Int.natAbs).sum) (List.getElem_mem hi)))
+      exact h _ (List.getElem_mem hi) _ (List.getElem_mem hj)
     · rw [List.getD_eq_default _ _ (not_lt.1 hj)]
       simp
   · rw [List.getD_eq_default _ _ (not_lt.1 hi)]
     simp
+
+theorem natAbs_ent_le (A : List (List ℤ)) (i j : ℕ) : (ent A i j).natAbs ≤ natAbsSum A :=
+  natAbs_ent_le_of_forall (fun _ hr _ hv => (List.le_sum_of_mem (List.mem_map_of_mem hv)).trans
+    (List.le_sum_of_mem (List.mem_map_of_mem (f := fun r => (r.map Int.natAbs).sum) hr))) i j
 
 theorem natAbs_sumTo_le {n : ℕ} {f : ℕ → ℤ} {b : ℕ} (h : ∀ i, (f i).natAbs ≤ b) :
     (sumTo n f).natAbs ≤ n * b := by
@@ -167,17 +165,8 @@ def LeVerrierBound (n μ : ℕ) (s : List (List ℤ) × ℤ) : Prop :=
   s.1.length ≤ n ∧ (∀ r ∈ s.1, r.length ≤ n ∧ ∀ v ∈ r, v.natAbs ≤ μ) ∧ s.2.natAbs ≤ μ
 
 theorem LeVerrierBound.natAbs_ent_le {n μ : ℕ} {s : List (List ℤ) × ℤ}
-    (h : LeVerrierBound n μ s) (i j : ℕ) : (ent s.1 i j).natAbs ≤ μ := by
-  rw [ent]
-  by_cases hi : i < s.1.length
-  · rw [List.getD_eq_getElem _ _ hi]
-    by_cases hj : j < s.1[i].length
-    · rw [List.getD_eq_getElem _ _ hj]
-      exact (h.2.1 _ (List.getElem_mem hi)).2 _ (List.getElem_mem hj)
-    · rw [List.getD_eq_default _ _ (not_lt.1 hj)]
-      simp
-  · rw [List.getD_eq_default _ _ (not_lt.1 hi)]
-    simp
+    (h : LeVerrierBound n μ s) (i j : ℕ) : (ent s.1 i j).natAbs ≤ μ :=
+  natAbs_ent_le_of_forall (fun r hr => (h.2.1 r hr).2) i j
 
 theorem LeVerrierBound.step {n a μ : ℕ} {A : List (List ℤ)} {s : List (List ℤ) × ℤ}
     (hA : natAbsSum A ≤ a) (h : LeVerrierBound n μ s) (j : ℕ) :

@@ -247,18 +247,11 @@ theorem primalL_eq (hn : size x = n) (hQ : den x ≠ 0) {m : ℕ} (hm : m ≠ 0)
     rw [he]; push_cast; exact mul_ne_zero (mul_ne_zero hm' hD') hD2'
   rw [ite_eq_right (by exact_mod_cast he0 : e ≠ 0)]
   have hsign : ∀ v : ℝ, (e.sign : ℝ) * v / (e.natAbs : ℝ) = v / e := fun v => by
-    have h1 : (e.sign : ℝ) * (e.natAbs : ℝ) = e := by
-      rw [← Int.cast_natCast (R := ℝ) e.natAbs, ← Int.cast_mul, Int.sign_mul_natAbs]
-    have h2 : (e.natAbs : ℝ) ≠ 0 := fun h => he0 (by rw [← h1, h, mul_zero])
-    have h3 : (e.sign : ℝ) * e.sign = 1 := by
-      have : e.sign * e.sign = 1 := by
-        have : e ≠ 0 := by exact_mod_cast he0
-        rcases lt_or_gt_of_ne this with h | h
-        · rw [Int.sign_eq_neg_one_of_neg h]; rfl
-        · rw [Int.sign_eq_one_of_pos h]; rfl
-      exact_mod_cast this
-    rw [div_eq_div_iff h2 he0, ← h1]
-    linear_combination (v * (e.natAbs : ℝ)) * h3
+    have h (k : ℤ) : (k.sign : ℝ) * k = (k.natAbs : ℝ) := by
+      rw [← Int.cast_natCast (R := ℝ), ← Int.sign_mul_self_eq_natAbs, Int.cast_mul]
+    have h2 : (e.natAbs : ℝ) ≠ 0 := by exact_mod_cast Int.natAbs_ne_zero.2 (by exact_mod_cast he0)
+    rw [div_eq_div_iff h2 he0, ← h]
+    ring
   rw [Int.cast_mul, hsign, he]
   push_cast
   rw [smul_eq_mul, sub_div, mul_sub, mul_sum, sum_div]

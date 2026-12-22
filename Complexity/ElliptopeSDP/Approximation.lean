@@ -102,17 +102,11 @@ theorem ratMat_approx (hB : B.IsSymm) {k : ℕ} (hk : 0 < k) (hn : 0 < n) :
   set x : Input := (rows B, k) with hx
   have hsize : size x = n := size_rows B k
   have hQ : den x ≠ 0 := (den_pos hsize hn hk).ne'
-  obtain ⟨hm, hS⟩ := run_spec hsize (isHermitian_matB_rows k hB) hn hk
+  obtain ⟨hm, ht, hS⟩ := run_spec hsize (isHermitian_matB_rows k hB) hn hk
   have hm0 : (run x).1 ≠ 0 := by
     have := start_le_goal hsize hn hk
     rw [hm]
     omega
-  have ht : ((run x).1 : ℝ) / den x = 2 * n * k := by
-    have hQ' : (den x : ℝ) ≠ 0 := by exact_mod_cast hQ
-    rw [hm, goal, hsize]
-    push_cast
-    field_simp
-    rw [hx]
   ext i j
   have h := primalL_eq hsize hQ hm0 hS.posDef i j
   rw [ht] at h
@@ -133,14 +127,8 @@ theorem run_newtonDir_spec (hB : B.IsSymm) {k : ℕ} (hk : 0 < k) (hn : 0 < n) (
   set x : Input := (rows B, k) with hx
   have hsize : size x = n := size_rows B k
   have hQ : den x ≠ 0 := (den_pos hsize hn hk).ne'
-  obtain ⟨hm, hS⟩ := run_spec hsize (isHermitian_matB_rows k hB) hn hk
+  obtain ⟨-, ht, hS⟩ := run_spec hsize (isHermitian_matB_rows k hB) hn hk
   have h := (newtonDir_spec hsize hQ hS.posDef (run x).1).2 i
-  have ht : ((run x).1 : ℝ) / den x = 2 * n * k := by
-    have hQ' : (den x : ℝ) ≠ 0 := by exact_mod_cast hQ
-    rw [hm, goal, hsize]
-    push_cast
-    field_simp
-    rw [hx]
   rwa [ht] at h
 
 /-- **The output of the algorithm belongs to the elliptope.** -/
@@ -150,7 +138,7 @@ theorem approx_mem_elliptope (hB : B.IsSymm) {k : ℕ} (hk : 0 < k) :
   · refine ⟨?_, fun i => i.elim0⟩
     rw [Subsingleton.elim ((ratMat 0 _).map _) 0]
     exact PosSemidef.zero
-  · obtain ⟨-, hS⟩ := run_spec (size_rows B k) (isHermitian_matB_rows k hB) hn hk
+  · obtain ⟨-, -, hS⟩ := run_spec (size_rows B k) (isHermitian_matB_rows k hB) hn hk
     rw [ratMat_approx hB hk hn]
     exact hS.primal_mem_elliptope (by norm_num) (by norm_num) (two_mul_pos hn hk)
       (run_newtonDir_spec hB hk hn)
@@ -163,7 +151,7 @@ theorem trace_le_approx (hB : B.IsSymm) {k : ℕ} (hk : 0 < k) {Y : Matrix (Fin 
         (ratMat n (approx (rows B, k))).map (Rat.cast : ℚ → ℝ)) + 1 / k := by
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · simp [trace]
-  · obtain ⟨-, hS⟩ := run_spec (size_rows B k) (isHermitian_matB_rows k hB) hn hk
+  · obtain ⟨-, -, hS⟩ := run_spec (size_rows B k) (isHermitian_matB_rows k hB) hn hk
     have h := hS.trace_le (by norm_num) (by norm_num) (two_mul_pos hn hk)
       (run_newtonDir_spec hB hk hn) hY
     rw [ratMat_approx hB hk hn, ← matB_rows B k]
@@ -201,24 +189,6 @@ theorem approx_add_transpose {n : ℕ} (B : Matrix (Fin n) (Fin n) ℤ) {k : ℕ
 
 /-! ### Polynomial time -/
 
-/-- The algorithm runs in polynomial time also for `k` in unary. -/
-theorem computableInPolyTime_approx_unary :
-    ComputableInPolyTime approx (encProd (encList (encList encIntBin)) encUnary)
-      (encProd (encList (encList encIntBin)) encNat) :=
-  computableInPolyTime_approx.comp ((fst _ _).prod (unary_to_binary.comp (snd _ _)))
-
-/-- The program is approximated to error `1 / k` in time polynomial in the length of the rows of `B`
-and in `k`: the case of `exists_polyTime_approx_binary` where `k` is given in unary. -/
-theorem exists_polyTime_approx : ∃ f : List (List ℤ) × ℕ → List (List ℤ) × ℕ,
-    ComputableInPolyTime f (encProd (encList (encList encIntBin)) encUnary)
-      (encProd (encList (encList encIntBin)) encNat) ∧
-    ∀ (n : ℕ) (B : Matrix (Fin n) (Fin n) ℤ), B.IsSymm → ∀ k, 0 < k →
-      let X : Matrix (Fin n) (Fin n) ℝ := (ratMat n (f (rows B, k))).map (Rat.cast : ℚ → ℝ)
-      X ∈ elliptope n ∧ ∀ Y ∈ elliptope n,
-        trace (B.map (Int.cast : ℤ → ℝ) * Y) ≤ trace (B.map (Int.cast : ℤ → ℝ) * X) + 1 / k :=
-  ⟨approx, computableInPolyTime_approx_unary, fun _ _ hB _ hk =>
-    ⟨approx_mem_elliptope hB hk, fun _ hY => trace_le_approx hB hk hY⟩⟩
-
 /-- **The semidefinite program over the elliptope is approximated in polynomial time.** For a
 symmetric integer matrix `B` and `k ≥ 1`, a rational matrix of the elliptope that maximizes
 `tr (B X)` up to `1 / k` is computed in time polynomial in the length of the rows of `B`, in signed
@@ -234,5 +204,17 @@ theorem exists_polyTime_approx_binary : ∃ f : List (List ℤ) × ℕ → List 
         trace (B.map (Int.cast : ℤ → ℝ) * Y) ≤ trace (B.map (Int.cast : ℤ → ℝ) * X) + 1 / k :=
   ⟨approx, computableInPolyTime_approx, fun _ _ hB _ hk =>
     ⟨approx_mem_elliptope hB hk, fun _ hY => trace_le_approx hB hk hY⟩⟩
+
+/-- The program is approximated to error `1 / k` in time polynomial in the length of the rows of `B`
+and in `k`: the case of `exists_polyTime_approx_binary` where `k` is given in unary. -/
+theorem exists_polyTime_approx : ∃ f : List (List ℤ) × ℕ → List (List ℤ) × ℕ,
+    ComputableInPolyTime f (encProd (encList (encList encIntBin)) encUnary)
+      (encProd (encList (encList encIntBin)) encNat) ∧
+    ∀ (n : ℕ) (B : Matrix (Fin n) (Fin n) ℤ), B.IsSymm → ∀ k, 0 < k →
+      let X : Matrix (Fin n) (Fin n) ℝ := (ratMat n (f (rows B, k))).map (Rat.cast : ℚ → ℝ)
+      X ∈ elliptope n ∧ ∀ Y ∈ elliptope n,
+        trace (B.map (Int.cast : ℤ → ℝ) * Y) ≤ trace (B.map (Int.cast : ℤ → ℝ) * X) + 1 / k :=
+  let ⟨f, hf, h⟩ := exists_polyTime_approx_binary
+  ⟨f, hf.comp ((fst _ _).prod (unary_to_binary.comp (snd _ _))), h⟩
 
 end ElliptopeSDP

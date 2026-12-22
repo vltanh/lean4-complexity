@@ -87,9 +87,6 @@ section Basis
 
 variable {S E L : Matrix ι ι ℝ} {a : ι → ℝ}
 
-theorem isUnit_of_diagonalization (hS : Lᵀ * S * L = 1) : IsUnit L :=
-  (Matrix.isUnit_iff_isUnit_det L).2 (isUnit_det_of_left_inverse hS)
-
 /-- A matrix that is the identity in the basis `L` has the inverse `L Lᵀ`. More generally, one that
 is diagonal in this basis is inverted on the diagonal. -/
 theorem inv_eq_of_conj (hL : IsUnit L) {M : Matrix ι ι ℝ} {c : ι → ℝ} (hc : ∀ i, c i ≠ 0)
@@ -109,7 +106,7 @@ theorem inv_eq_of_conj (hL : IsUnit L) {M : Matrix ι ι ℝ} {c : ι → ℝ} (
         rw [this, diagonal_one, Matrix.mul_one, nonsing_inv_mul _ hdet']
 
 theorem inv_eq (hS : Lᵀ * S * L = 1) : S⁻¹ = L * Lᵀ := by
-  have := inv_eq_of_conj (isUnit_of_diagonalization hS) (c := fun _ => 1) (fun _ => one_ne_zero)
+  have := inv_eq_of_conj (.of_mul_eq_one_right _ hS) (c := fun _ => 1) (fun _ => one_ne_zero)
     (by rw [hS, diagonal_one])
   simpa using this
 
@@ -120,7 +117,7 @@ theorem conj_add (hS : Lᵀ * S * L = 1) (hE : Lᵀ * E * L = diagonal a) :
 /-- The inverse of `S + E` in the common basis. -/
 theorem inv_add_eq (hS : Lᵀ * S * L = 1) (hE : Lᵀ * E * L = diagonal a) (ha : ∀ i, 0 < 1 + a i) :
     (S + E)⁻¹ = L * diagonal (fun i => (1 + a i)⁻¹) * Lᵀ :=
-  inv_eq_of_conj (isUnit_of_diagonalization hS) (fun i => (ha i).ne') (conj_add hS hE)
+  inv_eq_of_conj (.of_mul_eq_one_right _ hS) (fun i => (ha i).ne') (conj_add hS hE)
 
 /-- `S + E` is positive definite when its diagonal entries in the common basis are positive. -/
 theorem posDef_add (hS : Lᵀ * S * L = 1) (hE : Lᵀ * E * L = diagonal a) (ha : ∀ i, 0 < 1 + a i) :
@@ -128,7 +125,7 @@ theorem posDef_add (hS : Lᵀ * S * L = 1) (hE : Lᵀ * E * L = diagonal a) (ha 
   have h : (star L * (S + E) * L).PosDef := by
     rw [star_eq_conjTranspose, conjTranspose_eq_transpose_of_trivial, conj_add hS hE]
     exact posDef_diagonal_iff.2 ha
-  exact (isUnit_of_diagonalization hS).posDef_star_left_conjugate_iff.1 h
+  exact (IsUnit.of_mul_eq_one_right _ hS).posDef_star_left_conjugate_iff.1 h
 
 end Basis
 
